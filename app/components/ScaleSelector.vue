@@ -143,7 +143,7 @@ onMounted(() => {
           @click="removeNote(index)"
         >
           {{ note }}
-          <UIcon name="i-heroicons-x-mark-20-solid" class="ml-1 w-3 h-3" />
+          <UIcon name="i-heroicons-x-mark" class="ml-1 w-3 h-3" />
         </UBadge>
       </div>
       
@@ -163,19 +163,19 @@ onMounted(() => {
 
     <div v-if="error" class="mb-4">
       <UAlert
-        icon="i-heroicons-exclamation-triangle-20-solid"
+        icon="i-heroicons-exclamation-triangle"
         title="Error"
         :description="error"
-        color="red"
+        color="error"
       />
     </div>
 
     <div v-if="isProcessing" class="mb-4">
       <UAlert
-        icon="i-heroicons-arrow-path-20-solid"
+        icon="i-heroicons-arrow-path"
         title="Processing"
         description="Validating scale..."
-        color="blue"
+        color="info"
       />
     </div>
 

@@ -157,7 +157,7 @@ const getTypeColor = (type: string) => {
   
   <div v-else class="p-4 border rounded-lg bg-gray-50">
     <div class="text-center py-8 text-gray-500">
-      <UIcon name="i-heroicons-musical-note-20-solid" class="w-12 h-12 mx-auto mb-2" />
+      <UIcon name="i-heroicons-musical-note" class="w-12 h-12 mx-auto mb-2" />
       <p>No chord generated yet</p>
       <p class="text-sm">Select a scale and starting degree to generate a chord</p>
     </div>

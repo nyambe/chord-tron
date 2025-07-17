@@ -1,0 +1,167 @@
+# Page snapshot
+
+```yaml
+- alert
+- banner:
+  - heading "Chord-Tron" [level=1]
+  - text: Diatonic Chord Study System API-First Music Theory Engine
+- main:
+  - heading "Scale Selection" [level=2]
+  - text: Scale Name
+  - textbox "Enter scale name": C Major
+  - text: Scale Presets
+  - button "C Major"
+  - button "C Minor"
+  - button "C Dorian"
+  - button "C Mixolydian"
+  - button "C Lydian"
+  - button "C Harmonic Minor"
+  - button "C Melodic Minor"
+  - text: Scale Notes C D E F G A B
+  - button "C" [disabled]
+  - button "Db"
+  - button "D" [disabled]
+  - button "Eb"
+  - button "E" [disabled]
+  - button "F" [disabled]
+  - button "Gb"
+  - button "G" [disabled]
+  - button "Ab"
+  - button "A" [disabled]
+  - button "Bb"
+  - button "B" [disabled]
+  - paragraph:
+    - strong: "Notes:"
+    - text: C, D, E, F, G, A, B
+  - paragraph:
+    - strong: "Length:"
+    - text: 7 notes
+  - text: Starting Degree
+  - combobox: "1: C"
+  - heading "Chord Analysis" [level=2]
+  - heading "Base Chord from Scale Degree 1" [level=3]
+  - text: Notes:C4 - E4 - G4 - B5 Scale Degrees:1, 3, 5, 7 Construction:Note//Skip pattern from degree 1 Scale:C4, D4, E4, F4, G4, A4, B4
+  - heading "Derived Harmonic Objects" [level=4]
+  - heading "Shell Voicings" [level=5]
+  - text: Shell Inversion 0
+  - strong: "Notes:"
+  - text: C4 - G4 - B5
+  - strong: "Positions:"
+  - text: 1, 3, 4
+  - strong: "Scale Degrees:"
+  - text: 1, 5, 7 Shell Inversion 0
+  - strong: "Notes:"
+  - text: C4 - E4 - B5
+  - strong: "Positions:"
+  - text: 1, 2, 4
+  - strong: "Scale Degrees:"
+  - text: 1, 3, 7
+  - heading "Triad Voicings" [level=5]
+  - text: Triad Inversion 0
+  - strong: "Notes:"
+  - text: C4 - E4 - G4
+  - strong: "Positions:"
+  - text: 1, 2, 3
+  - strong: "Scale Degrees:"
+  - text: 1, 3, 5
+  - heading "Dyad Voicings" [level=5]
+  - text: Dyad Inversion 0
+  - strong: "Notes:"
+  - text: C4 - E4
+  - strong: "Positions:"
+  - text: 1, 2
+  - strong: "Scale Degrees:"
+  - text: 1, 3 Dyad Inversion 0
+  - strong: "Notes:"
+  - text: C4 - G4
+  - strong: "Positions:"
+  - text: 1, 3
+  - strong: "Scale Degrees:"
+  - text: 1, 5 Dyad Inversion 0
+  - strong: "Notes:"
+  - text: C4 - B5
+  - strong: "Positions:"
+  - text: 1, 4
+  - strong: "Scale Degrees:"
+  - text: 1, 7
+  - heading "Elevator Study System" [level=2]
+  - heading "Elevator Study System" [level=3]
+  - paragraph: Progressive complexity levels for systematic chord-melody practice
+  - text: Select Level
+  - 'button "0: Single Note"'
+  - 'button "1: Thirds"'
+  - 'button "2: Triads"'
+  - 'button "3: Shells"'
+  - 'button "4: Octave"'
+  - 'button "5: Drop 2"'
+  - 'button "6: Drop 3"'
+  - 'button "7: Drop 2 & 4"'
+  - 'button "8: Double Octaves"'
+  - text: Level 0 Single Note
+  - paragraph: Isolate any scale degree on a specific string
+  - paragraph:
+    - strong: "Rule:"
+    - text: Single note placement on target string
+  - text: Voicing Mode
+  - combobox: High (Melody on top)
+  - text: Target String (Optional)
+  - combobox
+  - heading "Generated Voicings" [level=4]
+  - text: Level 0 Single Note high voicing
+  - strong: "Notes:"
+  - text: C4
+  - strong: "Structural Positions:"
+  - text: "1"
+  - strong: "Scale Degrees:"
+  - text: "1"
+  - strong: "Fret Positions:"
+  - text: 6:0 Level 0 Single Note high voicing
+  - strong: "Notes:"
+  - text: E4
+  - strong: "Structural Positions:"
+  - text: "2"
+  - strong: "Scale Degrees:"
+  - text: "3"
+  - strong: "Fret Positions:"
+  - text: 6:4 Level 0 Single Note high voicing
+  - strong: "Notes:"
+  - text: G4
+  - strong: "Structural Positions:"
+  - text: "3"
+  - strong: "Scale Degrees:"
+  - text: "5"
+  - strong: "Fret Positions:"
+  - text: 6:7 Level 0 Single Note high voicing
+  - strong: "Notes:"
+  - text: B5
+  - strong: "Structural Positions:"
+  - text: "4"
+  - strong: "Scale Degrees:"
+  - text: "7"
+  - strong: "Fret Positions:"
+  - text: 6:11
+  - heading "Chord-Tron Theory" [level=3]
+  - paragraph: This system constructs chords using a strict "note//skip note" pattern from any scale, creating harmonic objects through structural position relationships rather than traditional intervals.
+  - heading "Key Principles:" [level=4]
+  - list:
+    - listitem: • Chords built from scale degrees using note//skip pattern
+    - listitem: • Shell extractions at positions [1,3,4] or [1,2,4]
+    - listitem: • Structural positions, not traditional intervals
+    - listitem: • Progressive complexity through elevator levels
+  - heading "Elevator Levels:" [level=4]
+  - list:
+    - listitem: "• Level 0: Single notes"
+    - listitem: "• Level 1: Thirds (dyads)"
+    - listitem: "• Level 2: Triads"
+    - listitem: "• Level 3: Shell voicings"
+    - listitem: "• Level 4-8: Advanced voicings"
+- img
+- button "Go to parent" [disabled]
+- button "Open in editor"
+- button "Close"
+- button "Toggle Nuxt DevTools":
+  - img
+- text: 2.2 s
+- button "Toggle Component Inspector":
+  - img
+```

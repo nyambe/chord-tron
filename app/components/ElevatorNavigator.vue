@@ -149,7 +149,7 @@ watch(() => props.chord, () => {
           </label>
           <USelect
             v-model="voicingMode"
-            :options="[
+            :items="[
               { value: 'high', label: 'High (Melody on top)' },
               { value: 'low', label: 'Low (Bass foundation)' }
             ]"
@@ -164,7 +164,7 @@ watch(() => props.chord, () => {
           </label>
           <USelect
             v-model="targetString"
-            :options="[
+            :items="[
               { value: undefined, label: 'Any string' },
               { value: 1, label: '1st string (high E)' },
               { value: 2, label: '2nd string (B)' },
@@ -183,20 +183,20 @@ watch(() => props.chord, () => {
     <!-- Error Display -->
     <div v-if="error" class="mb-4">
       <UAlert
-        icon="i-heroicons-exclamation-triangle-20-solid"
+        icon="i-heroicons-exclamation-triangle"
         title="Error"
         :description="error"
-        color="red"
+        color="error"
       />
     </div>
 
     <!-- Loading State -->
     <div v-if="isGenerating" class="mb-4">
       <UAlert
-        icon="i-heroicons-arrow-path-20-solid"
+        icon="i-heroicons-arrow-path"
         title="Generating"
         description="Creating voicings for selected level..."
-        color="blue"
+        color="info"
       />
     </div>
 
@@ -245,7 +245,7 @@ watch(() => props.chord, () => {
 
     <!-- No Voicings Message -->
     <div v-else-if="!isGenerating && !error" class="text-center py-4 text-gray-500">
-      <UIcon name="i-heroicons-musical-note-20-solid" class="w-8 h-8 mx-auto mb-2" />
+      <UIcon name="i-heroicons-musical-note" class="w-8 h-8 mx-auto mb-2" />
       <p class="text-sm">{{ chord ? 'No voicings generated yet' : 'Select a chord to generate voicings' }}</p>
     </div>
   </div>

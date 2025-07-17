@@ -111,7 +111,7 @@ const degreeOptions = computed(() => {
             </label>
             <USelect
               v-model="selectedDegree"
-              :options="degreeOptions"
+              :items="degreeOptions"
               @change="handleDegreeChange"
             />
           </div>
@@ -119,19 +119,19 @@ const degreeOptions = computed(() => {
           <!-- Chord Generation Status -->
           <div v-if="chordError" class="mb-4">
             <UAlert
-              icon="i-heroicons-exclamation-triangle-20-solid"
+              icon="i-heroicons-exclamation-triangle"
               title="Chord Generation Error"
               :description="chordError"
-              color="red"
+              color="error"
             />
           </div>
 
           <div v-if="isGeneratingChord" class="mb-4">
             <UAlert
-              icon="i-heroicons-arrow-path-20-solid"
+              icon="i-heroicons-arrow-path"
               title="Generating"
               description="Building diatonic chord..."
-              color="blue"
+              color="info"
             />
           </div>
         </div>
