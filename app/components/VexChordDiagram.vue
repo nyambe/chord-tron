@@ -68,6 +68,8 @@ const renderChordDiagram = async () => {
     
     // Convert chord notes to fret positions
     const chordData = convertNotesToFretPositions(props.chordNotes, props.targetString);
+
+    console.log('chordData', chordData);
     
     // Create ChordBox instance
     const chord = new ChordBox(`#${diagramId}`, {
@@ -80,11 +82,12 @@ const renderChordDiagram = async () => {
       fillColor: '#000',
       fontColor: '#333',
       fontSize: '10px',
-      tuning: ['E', 'A', 'D', 'G', 'B', 'E']
+      tuning: chordData.tuning,
+      position: chordData.position || 1
     });
     
     // Draw the chord
-    chord.draw(chordData);
+    chord.draw({ chord: chordData.chord });
     
     emit('rendered');
     
@@ -106,9 +109,12 @@ const convertNotesToFretPositions = (notes: string[], targetString: number) => {
   
   // Function to calculate fret position for a note on a string
   const calculateFret = (note: string, stringIndex: number): number => {
+    // Clean note name (remove annotations like "(low)")
+    const cleanNote = note.replace(/\([^)]*\)/g, '');
+    
     const openStringNote = tuning[stringIndex];
     const openStringIndex = chromatic.indexOf(openStringNote);
-    const noteIndex = chromatic.indexOf(note);
+    const noteIndex = chromatic.indexOf(cleanNote);
     
     if (openStringIndex === -1 || noteIndex === -1) {
       return 0; // Default to open string if note not found
@@ -116,63 +122,69 @@ const convertNotesToFretPositions = (notes: string[], targetString: number) => {
     
     let fret = (noteIndex - openStringIndex + 12) % 12;
     
-    // If fret is too high, try next octave down
-    if (fret > 12) fret = fret - 12;
+    // If fret is 0, it's an open string
+    if (fret === 0) return 0;
     
     return fret;
   };
   
   // Create chord voicing based on target string and chord structure
   const chord: Array<[number, number | string]> = [];
+  const usedStrings = new Set<number>();
   
-  // Strategy: Create practical guitar voicings based on note count and target string
-  if (notes.length === 1) {
-    // Single note - place on target string
-    const fret = calculateFret(notes[0], targetString - 1);
-    chord.push([targetString, fret]);
-  } else if (notes.length === 2) {
-    // Dyad - place on adjacent strings
-    const fret1 = calculateFret(notes[0], targetString - 1);
-    const nextString = Math.min(targetString + 1, 6);
-    const fret2 = calculateFret(notes[1], nextString - 1);
-    chord.push([targetString, fret1]);
-    chord.push([nextString, fret2]);
-  } else if (notes.length === 3) {
-    // Triad - use a practical 3-note voicing
-    // Place notes on strings starting from target string
-    notes.forEach((note, index) => {
-      const stringNum = targetString + index;
-      if (stringNum <= 6) {
-        const fret = calculateFret(note, stringNum - 1);
-        chord.push([stringNum, fret]);
-      }
-    });
-  } else {
-    // 4+ notes - distribute across middle strings for best playability
-    const preferredStrings = [2, 3, 4, 5]; // Avoid low E and high E for complex chords
-    
-    notes.forEach((note, index) => {
-      if (index < preferredStrings.length) {
-        const stringNum = preferredStrings[index];
-        const fret = calculateFret(note, stringNum - 1);
-        chord.push([stringNum, fret]);
-      }
-    });
+  // Strategy: Use consecutive strings starting from target string (highest)
+  // Target string is the highest string we'll use
+  const numStrings = notes.length;
+  const startString = targetString;
+  
+  // Place notes on consecutive strings starting from target string
+  for (let i = 0; i < numStrings && i < 6; i++) {
+    const stringNum = startString + i;
+    if (stringNum <= 6) {
+      const note = notes[i];
+      const fret = calculateFret(note, stringNum - 1);
+      chord.push([stringNum, fret]);
+      usedStrings.add(stringNum);
+    }
   }
   
   // Fill in muted strings for strings not used
   for (let i = 1; i <= 6; i++) {
-    if (!chord.some(([str]) => str === i)) {
+    if (!usedStrings.has(i)) {
       chord.push([i, 'x']);
+    }
+  }
+  
+  // Sort chord by string number for correct display
+  chord.sort((a, b) => a[0] - b[0]);
+  
+  // Calculate optimal fret position for the 5-fret window
+  const fretNumbers = chord
+    .filter(([, fret]) => typeof fret === 'number' && fret > 0)
+    .map(([, fret]) => fret as number);
+  
+  let position = 1;
+  if (fretNumbers.length > 0) {
+    const minFret = Math.min(...fretNumbers);
+    const maxFret = Math.max(...fretNumbers);
+    
+    // If all frets fit in a 5-fret window, center the position
+    if (maxFret - minFret <= 4) {
+      position = Math.max(1, minFret - 1);
+    } else {
+      // Use the minimum fret as the position
+      position = Math.max(1, minFret);
     }
   }
   
   // Debug logging
   console.log('VexChords: Final chord data:', chord);
+  console.log('VexChords: Calculated position:', position);
   
   return {
     chord: chord,
-    tuning: tuning
+    tuning: tuning,
+    position: position
   };
 };
 
@@ -237,6 +249,8 @@ const testVexChord = async () => {
           Test VexChord
         </button>
       </div>
+
+      <pre>{{ chordNotes }} </pre>
       
       <!-- Chord Information -->
       <div class="mt-2 text-center">
