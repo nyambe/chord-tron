@@ -73,6 +73,38 @@ export interface ChordSelectionResponse {
   error?: string;
 }
 
+// Elevator System Types
+export interface ElevatorLevel {
+  levelNumber: number;
+  levelName: string;
+  pattern: string;
+  notes: string[];
+  intervals: number[][];
+  description: string;
+  intervalNames: string[][]; // Interval names for each chord
+}
+
+export interface ElevatorResult {
+  scaleName: string;
+  rootNote: string;
+  scaleNotes: string[];
+  scaleIntervals: number[];
+  scaleIntervalNames: string[];
+  levels: ElevatorLevel[];
+}
+
+export interface ElevatorRequest {
+  root: string;
+  scaleType: ScaleType;
+  targetString?: number; // 1, 2, or 3
+}
+
+export interface ElevatorResponse {
+  success: boolean;
+  elevator: ElevatorResult;
+  error?: string;
+}
+
 // Constants
 export const CHROMATIC_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -116,43 +148,25 @@ export const SCALE_DEFINITIONS: Record<ScaleType, ScaleDefinition> = {
   }
 };
 
-// String combination presets
+// Simplified string selection - just strings 1, 2, 3
 export const STRING_COMBINATIONS: StringCombination[] = [
   {
-    id: 'high_strings',
-    name: 'High Strings',
-    strings: [1, 2, 3],
-    description: 'High E, B, G strings'
+    id: 'string_1',
+    name: 'String 1',
+    strings: [1],
+    description: 'High E string'
   },
   {
-    id: 'middle_strings',
-    name: 'Middle Strings',
-    strings: [2, 3, 4],
-    description: 'B, G, D strings'
+    id: 'string_2',
+    name: 'String 2',
+    strings: [2],
+    description: 'B string'
   },
   {
-    id: 'low_middle_strings',
-    name: 'Low Middle Strings',
-    strings: [3, 4, 5],
-    description: 'G, D, A strings'
-  },
-  {
-    id: 'low_strings',
-    name: 'Low Strings',
-    strings: [4, 5, 6],
-    description: 'D, A, Low E strings'
-  },
-  {
-    id: 'outer_strings',
-    name: 'Outer Strings',
-    strings: [1, 3, 6],
-    description: 'High E, G, Low E strings'
-  },
-  {
-    id: 'inner_strings',
-    name: 'Inner Strings',
-    strings: [2, 4, 5],
-    description: 'B, D, A strings'
+    id: 'string_3',
+    name: 'String 3',
+    strings: [3],
+    description: 'G string'
   }
 ];
 
