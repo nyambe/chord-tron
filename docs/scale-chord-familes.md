@@ -8,9 +8,9 @@ The system uses a 12-tone chromatic scale with specific interval definitions:
 ```
 0  = root
 1  = minor_second
-2  = second  
+2  = second  (major second)
 3  = minor_third
-4  = third
+4  = third  (major third)
 5  = fourth
 6  = fifth_dim (diminished fifth)
 7  = fifth
