@@ -79,7 +79,8 @@ const renderChordDiagram = async () => {
       strokeColor: '#333',
       fillColor: '#000',
       fontColor: '#333',
-      fontSize: '10px'
+      fontSize: '10px',
+      tuning: ['E', 'A', 'D', 'G', 'B', 'E']
     });
     
     // Draw the chord
@@ -96,36 +97,78 @@ const renderChordDiagram = async () => {
 
 // Convert chord notes to VexChord fret positions
 const convertNotesToFretPositions = (notes: string[], targetString: number) => {
-  // Standard guitar tuning (strings 1-6: E B G D A E)
-  const tuning = ['E', 'B', 'G', 'D', 'A', 'E'];
+  // Debug logging
+  console.log('VexChords: Converting notes:', notes, 'Target string:', targetString);
+  
+  // Standard guitar tuning (strings 1-6: E A D G B E)
+  const tuning = ['E', 'A', 'D', 'G', 'B', 'E'];
   const chromatic = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   
-  // Simple chord voicing - place notes on target string and nearby strings
+  // Function to calculate fret position for a note on a string
+  const calculateFret = (note: string, stringIndex: number): number => {
+    const openStringNote = tuning[stringIndex];
+    const openStringIndex = chromatic.indexOf(openStringNote);
+    const noteIndex = chromatic.indexOf(note);
+    
+    if (openStringIndex === -1 || noteIndex === -1) {
+      return 0; // Default to open string if note not found
+    }
+    
+    let fret = (noteIndex - openStringIndex + 12) % 12;
+    
+    // If fret is too high, try next octave down
+    if (fret > 12) fret = fret - 12;
+    
+    return fret;
+  };
+  
+  // Create chord voicing based on target string and chord structure
   const chord: Array<[number, number | string]> = [];
   
-  // For demonstration, let's create a simple voicing based on target string
-  notes.forEach((note, index) => {
-    const stringNum = targetString + index;
-    if (stringNum <= 6) {
-      // Calculate fret position
-      const openStringNote = tuning[stringNum - 1];
-      const openStringIndex = chromatic.indexOf(openStringNote);
-      const noteIndex = chromatic.indexOf(note);
-      let fret = (noteIndex - openStringIndex + 12) % 12;
-      
-      // Keep frets within reasonable range (0-12)
-      if (fret > 12) fret = fret % 12;
-      
-      chord.push([stringNum, fret]);
-    }
-  });
+  // Strategy: Create practical guitar voicings based on note count and target string
+  if (notes.length === 1) {
+    // Single note - place on target string
+    const fret = calculateFret(notes[0], targetString - 1);
+    chord.push([targetString, fret]);
+  } else if (notes.length === 2) {
+    // Dyad - place on adjacent strings
+    const fret1 = calculateFret(notes[0], targetString - 1);
+    const nextString = Math.min(targetString + 1, 6);
+    const fret2 = calculateFret(notes[1], nextString - 1);
+    chord.push([targetString, fret1]);
+    chord.push([nextString, fret2]);
+  } else if (notes.length === 3) {
+    // Triad - use a practical 3-note voicing
+    // Place notes on strings starting from target string
+    notes.forEach((note, index) => {
+      const stringNum = targetString + index;
+      if (stringNum <= 6) {
+        const fret = calculateFret(note, stringNum - 1);
+        chord.push([stringNum, fret]);
+      }
+    });
+  } else {
+    // 4+ notes - distribute across middle strings for best playability
+    const preferredStrings = [2, 3, 4, 5]; // Avoid low E and high E for complex chords
+    
+    notes.forEach((note, index) => {
+      if (index < preferredStrings.length) {
+        const stringNum = preferredStrings[index];
+        const fret = calculateFret(note, stringNum - 1);
+        chord.push([stringNum, fret]);
+      }
+    });
+  }
   
-  // Fill in muted strings if needed
+  // Fill in muted strings for strings not used
   for (let i = 1; i <= 6; i++) {
     if (!chord.some(([str]) => str === i)) {
       chord.push([i, 'x']);
     }
   }
+  
+  // Debug logging
+  console.log('VexChords: Final chord data:', chord);
   
   return {
     chord: chord,
