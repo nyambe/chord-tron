@@ -12,7 +12,9 @@
       "Bash(npm run build:*)",
       "WebFetch(domain:ui.nuxt.com)",
       "Bash(npm install:*)",
-      "Bash(npx playwright:*)"
+      "Bash(npx playwright:*)",
+      "Bash(rm:*)",
+      "Bash(npm i:*)"
     ],
     "deny": []
   }
