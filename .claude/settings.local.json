@@ -14,7 +14,12 @@
       "Bash(npm install:*)",
       "Bash(npx playwright:*)",
       "Bash(rm:*)",
-      "Bash(npm i:*)"
+      "Bash(npm i:*)",
+      "mcp__nuxt-mcp__search_nuxt_docs",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_console_messages",
+      "mcp__playwright__browser_click",
+      "WebFetch(domain:github.com)"
     ],
     "deny": []
   }

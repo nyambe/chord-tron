@@ -24,12 +24,12 @@ const elevatorError = ref<string | null>(null);
 
 // Level definitions
 const levelDefinitions = [
-  { level: 0, name: 'Single Note', color: 'gray' },
-  { level: 1, name: 'Thirds', color: 'blue' },
-  { level: 2, name: 'Triads', color: 'green' },
-  { level: 3, name: 'Shells', color: 'purple' },
-  { level: 4, name: 'Octave', color: 'orange' },
-  { level: 5, name: 'Drop 2', color: 'red' }
+  { level: 0, name: 'Single Note', color: 'neutral' },
+  { level: 1, name: 'Thirds', color: 'primary' },
+  { level: 2, name: 'Triads', color: 'success' },
+  { level: 3, name: 'Shells', color: 'secondary' },
+  { level: 4, name: 'Octave', color: 'warning' },
+  { level: 5, name: 'Drop 2', color: 'error' }
 ];
 
 // Root note options
@@ -126,7 +126,7 @@ const selectedChordData = computed(() => {
 // Get level color
 const getLevelColor = (level: number) => {
   const levelDef = levelDefinitions.find(l => l.level === level);
-  return levelDef ? levelDef.color : 'gray';
+  return levelDef ? levelDef.color : 'neutral';
 };
 
 // Initialize with default scale
@@ -212,7 +212,7 @@ onMounted(() => {
                   v-for="levelDef in levelDefinitions"
                   :key="levelDef.level"
                   :variant="selectedLevel === levelDef.level ? 'solid' : 'outline'"
-                  :color="selectedLevel === levelDef.level ? levelDef.color : 'gray'"
+                  :color="selectedLevel === levelDef.level ? levelDef.color : 'neutral'"
                   size="sm"
                   @click="handleLevelChange(levelDef.level)"
                 >
@@ -292,7 +292,7 @@ onMounted(() => {
                     v-for="(chord, index) in currentLevelData.notes"
                     :key="index"
                     :variant="selectedScaleDegree === index + 1 ? 'solid' : 'outline'"
-                    :color="selectedScaleDegree === index + 1 ? getLevelColor(selectedLevel) : 'gray'"
+                    :color="selectedScaleDegree === index + 1 ? getLevelColor(selectedLevel) : 'neutral'"
                     size="sm"
                     @click="handleScaleDegreeSelection(index + 1)"
                   >
@@ -372,11 +372,17 @@ onMounted(() => {
                 </div>
               </div>
 
-              <!-- Placeholder for chord diagram -->
-              <div class="p-4 bg-gray-100 rounded-lg text-center">
-                <p class="text-gray-600">Guitar Chord Diagram</p>
-                <p class="text-sm text-gray-500">String {{ selectedStringCombination.strings[0] }}</p>
-                <p class="text-sm text-gray-500">VexChord integration coming soon</p>
+              <!-- VexChord Guitar Diagram -->
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <VexChordDiagram
+                  :chord-notes="selectedChordData.notes.split('-')"
+                  :chord-name="`${currentLevelData?.levelName} - Degree ${selectedChordData.scaleDegree}`"
+                  :target-string="selectedStringCombination.strings[0]"
+                  :width="200"
+                  :height="240"
+                  @error="(error) => console.error('Chord diagram error:', error)"
+                  @rendered="() => console.log('Chord diagram rendered')"
+                />
               </div>
             </div>
 

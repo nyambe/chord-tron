@@ -117,7 +117,7 @@ export const INTERVAL_NAMES = {
   5: 'fourth',
   6: 'fifth_dim',
   7: 'fifth',
-  8: 'sixth_dim/fifth_aug',
+  8: 'sixth_dim',
   9: 'sixth',
   10: 'dominant',
   11: 'seventh'
