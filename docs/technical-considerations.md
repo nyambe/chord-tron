@@ -60,25 +60,38 @@ my-nuxt-app/
   - Cross-browser compatibility verification
   - User interaction testing for chord progression tools
 
+## Architecture: API-First Approach
+
+### Backend API
+- **Core Logic**: All chord theory and generation algorithms in server API
+- **Endpoints**: RESTful API for scale processing, chord generation, voicing creation
+- **Portability**: Easy to port to other platforms (mobile, desktop, etc.)
+- **Frontend Role**: UI, visualization, user interaction only
+
+### API Structure
+```typescript
+// Backend handles the music theory
+/api/chords/generate - Scale-based chord generation
+/api/voicings/elevator - Elevator study system levels
+/api/analysis/identify - Note identification and analysis
+```
+
 ## Music Notation Rendering
 
-### VexFlow Integration
-
-#### VexChord API
-- **Primary Tool**: VexFlow's VexChord API for comprehensive music notation
+### VexChords Integration
+- **Library**: [VexChords](https://github.com/0xfe/vexchords) for guitar chord diagrams
 - **Capabilities**:
-  - Staff notation rendering
-  - Fretboard diagram generation
-  - Chord symbol display
-  - Note positioning and spacing
+  - Guitar chord chart rendering
+  - Fretboard diagram generation  
+  - Customizable styling and positioning
+  - Barré chord support
 
 #### Implementation Approach
 ```typescript
-// Example VexFlow integration structure
+// Frontend rendering from API data
 interface ChordRenderingService {
-  renderStaffNotation(chord: DiatonicChord): VexFlowStaff
-  renderFretboardDiagram(voicing: Voicing): VexFlowFretboard
-  renderChordSymbol(chord: DiatonicChord): VexFlowChordSymbol
+  renderChordChart(voicing: VoicingData): ChordBox
+  renderFretboardDiagram(positions: FretPosition[]): ChordBox
 }
 ```
 
@@ -101,19 +114,16 @@ interface ChordRenderingService {
 ## Technical Stack Summary
 
 ### Core Technologies
-- **Framework**: Nuxt 4 with Vue 3 Composition API
-- **UI Library**: Nuxt UI 3 (with breaking change considerations)
-- **Styling**: Tailwind CSS
-- **Music Notation**: VexFlow VexChord API
+- **Frontend**: Nuxt 4 with Vue 3 Composition API, Nuxt UI 3, Tailwind CSS
+- **Backend**: Nuxt Server API for chord theory logic
+- **Rendering**: VexChords for guitar chord diagrams
 - **Testing**: Playwright for E2E testing
-- **TypeScript**: Full type safety across the application
+- **TypeScript**: Full type safety across frontend and backend API
 
 ### Development Workflow
-- **Documentation**: NUXT MCP for framework guidance
+- **Documentation**: NUXT MCP for framework guidance  
 - **Testing**: Playwright MCP for automated testing
-- **Rendering**: VexFlow for all musical notation needs
-- **State Management**: Pinia (auto-imported in Nuxt)
-- **Composables**: VueUse for enhanced reactivity
+- **Architecture**: API-first - backend handles music theory, frontend handles UI
 
 ## Architecture Considerations
 
@@ -139,21 +149,19 @@ interface ChordRenderingService {
 
 ### Phase 1: Core Infrastructure
 1. Set up Nuxt 4 project structure
-2. Integrate VexFlow VexChord API
-3. Establish basic TypeScript interfaces
-4. Create foundational UI components with Nuxt UI 3
+2. Create backend API endpoints for chord theory
+3. Integrate VexChords for chord diagrams
+4. Basic UI components with Nuxt UI 3
 
-### Phase 2: Music Logic
-1. Implement scale-based chord generator
-2. Build elevator study system algorithms
-3. Create voicing generation system
-4. Develop note identification and analysis
+### Phase 2: Backend API
+1. Scale-based chord generator API
+2. Elevator study system algorithms API  
+3. Voicing generation and analysis endpoints
 
-### Phase 3: Visualization
-1. Staff notation rendering with VexFlow
-2. Interactive fretboard diagrams
-3. Progressive level visualization
-4. User interface for study progression
+### Phase 3: Frontend Integration
+1. Chord diagram rendering with VexChords
+2. Interactive UI for study progression
+3. API integration and state management
 
 ### Phase 4: Testing & Optimization
 1. Playwright test suite for musical accuracy
