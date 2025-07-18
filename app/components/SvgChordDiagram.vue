@@ -7,6 +7,7 @@ interface Props {
   height?: number;
   harmony?: boolean;
   scaleDegree?: number;
+  scaleNotes?: string[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -100,6 +101,36 @@ const getScaleDegreeColor = (degree: number) => {
   ];
   return colors[(degree - 1) % 8];
 };
+
+// Calculate scale degree for a note
+const getScaleDegreeForNote = (noteName: string): string => {
+  if (!props.scaleNotes || props.scaleNotes.length === 0) {
+    return noteName; // Fallback to note name if no scale context
+  }
+  
+  // Find the note in the scale
+  const scaleIndex = props.scaleNotes.findIndex(scaleNote => scaleNote === noteName);
+  
+  if (scaleIndex === -1) {
+    return '?'; // Note not found in scale
+  }
+  
+  // Convert to scale degree (1-based)
+  const scaleDegree = scaleIndex + 1;
+  
+  // Handle the diminished scale degrees: 1,2,3,4,5,5#,6,7
+  switch (scaleDegree) {
+    case 1: return '1';
+    case 2: return '2';
+    case 3: return '3';
+    case 4: return '4';
+    case 5: return '5';
+    case 6: return '5#';
+    case 7: return '6';
+    case 8: return '7';
+    default: return scaleDegree.toString();
+  }
+};
 </script>
 
 <template>
@@ -136,7 +167,7 @@ const getScaleDegreeColor = (degree: number) => {
           text-anchor="middle" 
           class="text-xs font-bold fill-gray-700"
         >
-          {{ chordData.position }}fr
+          {{ chordData.position }}
         </text>
         
         <!-- Fret lines (horizontal) -->
@@ -197,14 +228,14 @@ const getScaleDegreeColor = (degree: number) => {
               stroke="white" 
               stroke-width="2"
             />
-            <!-- Note label -->
+            <!-- Scale degree label -->
             <text 
               :x="startX + (6 - stringData[0]) * stringSpacing" 
               :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 1" 
               text-anchor="middle" 
               class="text-xs font-bold fill-white"
             >
-              {{ stringData[2] }}
+              {{ getScaleDegreeForNote(stringData[2]) }}
             </text>
             <!-- Debug: show fret calculation -->
             <text 

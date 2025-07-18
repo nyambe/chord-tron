@@ -234,6 +234,7 @@ onMounted(() => {
             :level-data="currentLevelData"
             :string-combination="selectedStringCombination"
             :scale-name="currentElevator.scaleName"
+            :scale-notes="currentElevator.scaleNotes"
           />
         </div>
 

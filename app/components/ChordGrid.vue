@@ -5,6 +5,7 @@ interface Props {
   levelData: ElevatorLevel;
   stringCombination: StringCombination;
   scaleName: string;
+  scaleNotes?: string[];
 }
 
 const props = defineProps<Props>();
@@ -77,6 +78,7 @@ const getScaleDegreeColor = (degree: number) => {
           :chord-name="getChordName(scaleDegree)"
           :target-string="stringCombination.strings[0]"
           :scale-degree="scaleDegree"
+          :scale-notes="scaleNotes"
           :width="120"
           :height="160"
           @error="(error) => console.warn(`Chord ${scaleDegree} error:`, error)"
