@@ -79,17 +79,68 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
     placed.set(strNum, { fret: bestFret, label: note });
   }
 
-  // get fret range for positioning
-  const minF = Math.min(...frets), maxF = Math.max(...frets);
-  
-  // Check max fret distance constraint (exclude open strings)
-  const frettedNotes = frets.filter(f => f > 0);
+  // Check and fix span if fretted notes exceed 6-fret distance
+  let frettedNotes = frets.filter(f => f > 0);
   if (frettedNotes.length > 1) {
-    const fretDistance = Math.max(...frettedNotes) - Math.min(...frettedNotes);
+    let fretDistance = Math.max(...frettedNotes) - Math.min(...frettedNotes);
+    
+    // If span > 6, try to transpose notes to different octaves
     if (fretDistance > 6) {
-      console.log(`Fret span ${fretDistance} exceeds maximum playable distance of 6 frets`);
+      console.log(`Initial fret span ${fretDistance} exceeds 6 frets, attempting octave transposition`);
+      
+      // Try different octave combinations for each note
+      for (const { note, string: strNum } of assignment) {
+        const stringDef = FRETBOARD.strings.find(s => s.string === strNum);
+        if (!stringDef) continue;
+        
+                 // Get all possible fret positions for this note
+         const allFrets: number[] = [];
+         stringDef.notes.forEach((n, fretIndex) => {
+           if (n.replace(/\d+$/, "") === note) {
+             allFrets.push(fretIndex);
+           }
+         });
+        
+        // Try each alternative fret position
+        for (const altFret of allFrets) {
+          if (altFret === placed.get(strNum)?.fret) continue; // Skip current fret
+          
+          // Temporarily update this note's fret
+          const originalFret = placed.get(strNum)?.fret;
+          placed.set(strNum, { fret: altFret, label: note });
+          
+                     // Recalculate frets array
+           const newFrets: number[] = [];
+           for (const { string: s } of assignment) {
+             newFrets.push(placed.get(s)?.fret || 0);
+           }
+          
+          // Check new span
+          const newFrettedNotes = newFrets.filter(f => f > 0);
+          if (newFrettedNotes.length > 1) {
+            const newDistance = Math.max(...newFrettedNotes) - Math.min(...newFrettedNotes);
+            if (newDistance <= 6) {
+              // Found a good combination, update frets array and break
+              frets.splice(0, frets.length, ...newFrets);
+              frettedNotes = newFrettedNotes;
+              fretDistance = newDistance;
+              console.log(`Transposed ${note} to fret ${altFret}, new span: ${fretDistance}`);
+              break;
+            }
+          }
+          
+          // Restore original if this didn't work
+          placed.set(strNum, { fret: originalFret, label: note });
+        }
+        
+        // If we found a good span, no need to try other notes
+        if (fretDistance <= 6) break;
+      }
     }
   }
+
+  // get fret range for positioning
+  const minF = Math.min(...frets), maxF = Math.max(...frets);
   
   // Position based only on fretted notes (ignore open strings)
   const position = frettedNotes.length > 0 ? Math.min(...frettedNotes) : 1;
