@@ -82,8 +82,17 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
   // get fret range for positioning
   const minF = Math.min(...frets), maxF = Math.max(...frets);
   
-  // leave some margin for the chord to be played in the first 3 frets
-  const position = minF < 3 ? 1 : minF
+  // Check max fret distance constraint (exclude open strings)
+  const frettedNotes = frets.filter(f => f > 0);
+  if (frettedNotes.length > 1) {
+    const fretDistance = Math.max(...frettedNotes) - Math.min(...frettedNotes);
+    if (fretDistance > 6) {
+      throw new Error(`Fret span ${fretDistance} exceeds maximum playable distance of 6 frets`);
+    }
+  }
+  
+  // Position based only on fretted notes (ignore open strings)
+  const position = frettedNotes.length > 0 ? Math.min(...frettedNotes) : 1;
 
   // build chord array (strings 1→6) with relative fret numbers from position
   const chord = [];
