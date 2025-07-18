@@ -54,6 +54,15 @@ const fetchChordData = async () => {
     }
 
     chordData.value = response.chordData;
+    
+    // Debug: Log API response and calculations
+    console.log('=== SvgChordDiagram Debug ===');
+    console.log('Input notes:', props.chordNotes);
+    console.log('Target string:', props.targetString);
+    console.log('API Response:', response.chordData);
+    console.log('Chord array:', response.chordData.chord);
+    console.log('Position:', response.chordData.position);
+    
     emit('rendered');
     
   } catch (error) {
@@ -182,7 +191,7 @@ const getScaleDegreeColor = (degree: number) => {
             <!-- Fretted note -->
             <circle 
               :cx="startX + (stringData[0] - 1) * stringSpacing" 
-              :cy="startY + (stringData[1] - chordData.position + 1) * fretHeight - fretHeight / 2" 
+              :cy="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2" 
               r="8" 
               :fill="getScaleDegreeColor(scaleDegree)"
               stroke="white" 
@@ -191,11 +200,20 @@ const getScaleDegreeColor = (degree: number) => {
             <!-- Note label -->
             <text 
               :x="startX + (stringData[0] - 1) * stringSpacing" 
-              :y="startY + (stringData[1] - chordData.position + 1) * fretHeight - fretHeight / 2 + 1" 
+              :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 1" 
               text-anchor="middle" 
               class="text-xs font-bold fill-white"
             >
               {{ stringData[2] }}
+            </text>
+            <!-- Debug: show fret calculation -->
+            <text 
+              :x="startX + (stringData[0] - 1) * stringSpacing" 
+              :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 20" 
+              text-anchor="middle" 
+              class="text-xs fill-red-500"
+            >
+              R{{ stringData[1] }}
             </text>
           </g>
         </g>
@@ -224,11 +242,12 @@ const getScaleDegreeColor = (degree: number) => {
         </text>
       </svg>
       
-      <!-- Debug info (optional) -->
-      <!-- <div class="mt-1 text-xs text-gray-400 text-center">
+      <!-- Debug info -->
+      <div class="mt-1 text-xs text-gray-400 text-center">
         <div>Position: {{ chordData.position }}</div>
-        <div>{{ chordNotes.join('-') }}</div>
-      </div> -->
+        <div>Notes: {{ chordNotes.join('-') }}</div>
+        <div>Chord: {{ JSON.stringify(chordData.chord) }}</div>
+      </div>
     </div>
   </div>
 </template>

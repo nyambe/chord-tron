@@ -81,6 +81,14 @@ const renderChordDiagram = async () => {
 
     chordData.value = response.chordData;
     
+    // Debug: Log API response for comparison
+    console.log('=== VexChordDiagram Debug ===');
+    console.log('Input notes:', props.chordNotes);
+    console.log('Target string:', props.targetString);
+    console.log('API Response:', response.chordData);
+    console.log('Chord array:', response.chordData.chord);
+    console.log('Position:', response.chordData.position);
+    
     // Import VexChords
     const { ChordBox } = await import('vexchords');
     
