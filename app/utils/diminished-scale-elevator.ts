@@ -183,7 +183,7 @@ export class DiminishedScaleElevator {
     
     scaleNotes.forEach((note, i) => {
       const thirdBelow1 = this.getScaleDegreeBelow(i, 2);
-      const thirdBelow2 = this.getScaleDegreeBelow(i, 4);
+      const thirdBelow2 = this.getScaleDegreeBelow(i, 6);
       
       const note1 = scaleNotes[i];            // Octave lower (bass)
       const note2 = scaleNotes[thirdBelow2];  // Fifth of triad
