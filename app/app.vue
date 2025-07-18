@@ -375,7 +375,7 @@ onMounted(() => {
               <!-- VexChord Guitar Diagram -->
               <div class="p-4 bg-gray-50 rounded-lg">
                 <VexChordDiagram
-                  :chord-notes="selectedChordData.notes.split('-')"
+                  :chord-notes="selectedChordData?.notes?.split('-') || []"
                   :chord-name="`${currentLevelData?.levelName} - Degree ${selectedChordData.scaleDegree}`"
                   :target-string="selectedStringCombination.strings[0]"
                   :width="200"

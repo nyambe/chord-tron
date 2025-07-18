@@ -147,7 +147,7 @@ export class DiminishedScaleElevator {
     scaleNotes.forEach((note, i) => {
       // Shell chord: 1-3-4 of chord with scale note as highest
       const thirdBelow = this.getScaleDegreeBelow(i, 2);
-      const fourthBelow = this.getScaleDegreeBelow(i, 3);
+      const fourthBelow = this.getScaleDegreeBelow(i, 6);
       
       const note1 = scaleNotes[fourthBelow];  // Root
       const note2 = scaleNotes[thirdBelow];   // Third
