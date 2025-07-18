@@ -65,7 +65,7 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
     let bestFret = possibleFrets[0];
     for (const fret of possibleFrets) {
       // Prefer frets in the 0-14 range (common playing area)
-      if (fret >= 0 && fret <= 18) {
+      if (fret >= 0 && fret <= 22) {
         bestFret = fret;
         break;
       }
