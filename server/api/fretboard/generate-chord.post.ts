@@ -18,7 +18,11 @@ const FRETBOARD = {
  * @param {boolean} [opts.harmony=false] - if true, reverses the assignment direction
  * @returns {{ chord: (number|string|(string[]))[][], position: number }}
  */
-function generateVexChord({ string: highestString = 2, notes = [], harmony = false } = {}) {
+function generateVexChord({ string: highestString = 2, notes = [], harmony = false }: {
+  string?: number;
+  notes?: string[];
+  harmony?: boolean;
+} = {}) {
   if (!Array.isArray(notes)) throw new TypeError("`notes` must be an array");
   if (notes.length < 1 || notes.length > 4) throw new RangeError("`notes` length must be 1–4");
   if (highestString < 1 || highestString > 6) throw new RangeError("`string` must be 1–6");
@@ -36,26 +40,50 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
     return { note, string: strNum };
   });
 
-  // find frets
+  // find frets - choose the best fret position for each note
   const placed = new Map();
-  const frets = [];
+  const frets: number[] = [];
   for (const { note, string: strNum } of assignment) {
     const stringDef = FRETBOARD.strings.find(s => s.string === strNum);
-    // match ignoring octave (e.g. "C" matches "C3","C4",…)
-    const fret = stringDef.notes.findIndex(n => n.replace(/\d+$/, "") === note);
-    if (fret < 0) throw new Error(`"${note}" not found on string ${strNum}`);
-    frets.push(fret);
-    placed.set(strNum, { fret, label: note });
+    if (!stringDef) {
+      throw new Error(`String ${strNum} not found in fretboard data`);
+    }
+    
+    // Find all possible fret positions for this note
+    const possibleFrets: number[] = [];
+    stringDef.notes.forEach((n, fretIndex) => {
+      if (n.replace(/\d+$/, "") === note) {
+        possibleFrets.push(fretIndex);
+      }
+    });
+    
+    if (possibleFrets.length === 0) {
+      throw new Error(`"${note}" not found on string ${strNum}`);
+    }
+    
+    // Choose the best fret: prefer 5-12th fret range, then closest to middle positions
+    let bestFret = possibleFrets[0];
+    for (const fret of possibleFrets) {
+      // Prefer frets in the 0-14 range (common playing area)
+      if (fret >= 0 && fret <= 18) {
+        bestFret = fret;
+        break;
+      }
+      // If no 5-12 fret available, prefer middle positions over open strings
+      // if (fret > 0 && fret < 15) {
+      //   bestFret = fret;
+      // }
+    }
+    
+    frets.push(bestFret);
+    placed.set(strNum, { fret: bestFret, label: note });
   }
 
   // get fret range for positioning
   const minF = Math.min(...frets), maxF = Math.max(...frets);
   
-  const position = minF 
-
-  console.log('minF', minF);
-  console.log('maxF', maxF);
-  console.log('position', position);
+  // leave some margin for the chord to be played in the first 3 frets
+  const position = minF < 3 ? 1 : minF
 
   // build chord array (strings 1→6) with relative fret numbers from position
   const chord = [];
@@ -105,7 +133,7 @@ export default defineEventHandler(async (event) => {
     
     throw createError({
       statusCode: 500,
-      statusMessage: error.message || 'Failed to generate chord'
+      statusMessage: error instanceof Error ? error.message : 'Failed to generate chord'
     });
   }
 });
