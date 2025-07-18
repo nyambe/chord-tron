@@ -1,0 +1,250 @@
+<script setup lang="ts">
+import type { 
+  ScaleType, 
+  StringCombination,
+  ElevatorResult,
+  ElevatorLevel
+} from '~/types/diminished-scales';
+
+import { 
+  CHROMATIC_NOTES, 
+  SCALE_TYPE_LABELS, 
+  STRING_COMBINATIONS 
+} from '~/types/diminished-scales';
+
+// Page meta
+definePageMeta({
+  title: 'Scale View - Chord-Tron'
+});
+
+// Application state - defaults: String 2, Level 3 (Shells)
+const selectedRoot = ref<string>('C');
+const selectedScaleType = ref<ScaleType>('major6');
+const selectedStringCombination = ref<StringCombination>(STRING_COMBINATIONS[1]); // String 2 (B string)
+const selectedLevel = ref<number>(3); // Level 3 (Shells)
+const currentElevator = ref<ElevatorResult | null>(null);
+const isGeneratingElevator = ref(false);
+const elevatorError = ref<string | null>(null);
+
+// Level definitions
+const levelDefinitions = [
+  { level: 0, name: 'Single Note', color: 'neutral' },
+  { level: 1, name: 'Thirds', color: 'primary' },
+  { level: 2, name: 'Triads', color: 'success' },
+  { level: 3, name: 'Shells', color: 'secondary' },
+  { level: 4, name: 'Octave', color: 'warning' },
+  { level: 5, name: 'Drop 2', color: 'error' }
+];
+
+// Options for dropdowns
+const rootOptions = CHROMATIC_NOTES.map(note => ({
+  value: note,
+  label: note
+}));
+
+const scaleTypeOptions = Object.entries(SCALE_TYPE_LABELS).map(([value, label]) => ({
+  value: value as ScaleType,
+  label: label
+}));
+
+const stringCombinationOptions = STRING_COMBINATIONS.map(combo => ({
+  value: combo,
+  label: combo.name
+}));
+
+// Generate elevator system
+const generateElevator = async () => {
+  isGeneratingElevator.value = true;
+  elevatorError.value = null;
+  
+  try {
+    const response = await $fetch('/api/diminished-scales/elevator', {
+      method: 'POST',
+      body: {
+        root: selectedRoot.value,
+        scaleType: selectedScaleType.value,
+        targetString: selectedStringCombination.value.strings[0]
+      }
+    });
+    
+    if (response.success) {
+      currentElevator.value = response.elevator;
+    } else {
+      elevatorError.value = response.error || 'Failed to generate elevator system';
+    }
+  } catch (err) {
+    elevatorError.value = err instanceof Error ? err.message : 'Network error';
+  } finally {
+    isGeneratingElevator.value = false;
+  }
+};
+
+// Event handlers
+const handleRootChange = () => generateElevator();
+const handleScaleTypeChange = () => generateElevator();
+const handleStringCombinationChange = () => generateElevator();
+const handleLevelChange = (level: number) => {
+  selectedLevel.value = level;
+};
+
+// Get current level data
+const currentLevelData = computed(() => {
+  if (!currentElevator.value) return null;
+  return currentElevator.value.levels[selectedLevel.value];
+});
+
+// Get level color
+const getLevelColor = (level: number) => {
+  const levelDef = levelDefinitions.find(l => l.level === level);
+  return levelDef ? levelDef.color : 'neutral';
+};
+
+// Initialize with default scale
+onMounted(() => {
+  generateElevator();
+});
+</script>
+
+<template>
+  <div class="min-h-screen bg-gray-50">
+    <NuxtRouteAnnouncer />
+    
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center space-x-4">
+            <NuxtLink to="/" class="text-blue-600 hover:text-blue-800">
+              <UIcon name="i-heroicons-arrow-left" class="w-5 h-5" />
+            </NuxtLink>
+            <h1 class="text-xl font-semibold text-gray-900">Scale View</h1>
+            <span class="text-sm text-gray-500">Complete Scale & Chord Visualization</span>
+          </div>
+          <div class="text-sm text-gray-500">
+            Chord-Melody Study
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- Scale Selection Panel -->
+      <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <h2 class="text-lg font-semibold mb-4">Scale Configuration</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <!-- Root Note -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Root Note</label>
+            <USelect
+              v-model="selectedRoot"
+              :items="rootOptions"
+              @change="handleRootChange"
+            />
+          </div>
+
+          <!-- Scale Type -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Scale Type</label>
+            <USelect
+              v-model="selectedScaleType"
+              :items="scaleTypeOptions"
+              @change="handleScaleTypeChange"
+            />
+          </div>
+
+          <!-- Target String -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Target String</label>
+            <USelect
+              v-model="selectedStringCombination"
+              :items="stringCombinationOptions"
+              @change="handleStringCombinationChange"
+            />
+            <p class="text-xs text-gray-500 mt-1">{{ selectedStringCombination.description }}</p>
+          </div>
+
+          <!-- Level Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Chord Level</label>
+            <div class="grid grid-cols-3 gap-1">
+              <UButton
+                v-for="levelDef in levelDefinitions"
+                :key="levelDef.level"
+                :variant="selectedLevel === levelDef.level ? 'solid' : 'outline'"
+                :color="selectedLevel === levelDef.level ? levelDef.color : 'neutral'"
+                size="xs"
+                @click="handleLevelChange(levelDef.level)"
+              >
+                {{ levelDef.level }}
+              </UButton>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">
+              {{ levelDefinitions.find(l => l.level === selectedLevel)?.name }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Loading/Error States -->
+        <div v-if="isGeneratingElevator" class="mt-4">
+          <UAlert
+            icon="i-heroicons-arrow-path"
+            title="Generating"
+            description="Building scale system..."
+            color="info"
+          />
+        </div>
+
+        <div v-if="elevatorError" class="mt-4">
+          <UAlert
+            icon="i-heroicons-exclamation-triangle"
+            title="Generation Error"
+            :description="elevatorError"
+            color="error"
+          />
+        </div>
+      </div>
+
+      <!-- Scale Display -->
+      <div v-if="currentElevator" class="space-y-8">
+        
+        <!-- Scale Info -->
+        <div class="text-center">
+          <h2 class="text-2xl font-bold text-gray-900">{{ currentElevator.scaleName }}</h2>
+          <p class="text-lg text-gray-600 mt-1">
+            {{ currentLevelData?.levelName }} - {{ selectedStringCombination.name }}
+          </p>
+        </div>
+
+        <!-- Horizontal Fretboard -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+          <HorizontalFretboard
+            :scale-notes="currentElevator.scaleNotes"
+            :scale-name="currentElevator.scaleName"
+            :target-string="selectedStringCombination.strings[0]"
+            :string-description="selectedStringCombination.description"
+          />
+        </div>
+
+        <!-- Chord Grid -->
+        <div class="bg-white rounded-lg shadow-sm p-6" v-if="currentLevelData">
+          <ChordGrid
+            :level-data="currentLevelData"
+            :string-combination="selectedStringCombination"
+            :scale-name="currentElevator.scaleName"
+          />
+        </div>
+
+      </div>
+
+      <!-- No Data State -->
+      <div v-else class="text-center py-12">
+        <UIcon name="i-heroicons-musical-note" class="w-12 h-12 mx-auto mb-4 text-gray-400" />
+        <p class="text-gray-500">Select scale parameters to view visualization</p>
+      </div>
+
+    </main>
+  </div>
+</template>
