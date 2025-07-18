@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, nextTick } from 'vue';
 
 interface Props {
   chordNotes: string[];
@@ -17,7 +16,7 @@ interface Emits {
 
 const props = withDefaults(defineProps<Props>(), {
   chordName: 'Chord',
-  targetString: 1,
+  targetString: 2,
   width: 200,
   height: 240,
   harmony: false
@@ -99,17 +98,19 @@ const renderChordDiagram = async () => {
       height: props.height,
       numStrings: 6,
       numFrets: 5,
-      showTuning: true,
       strokeColor: '#333',
       fillColor: '#000',
       fontColor: '#333',
       fontSize: '10px',
-      tuning: ['E', 'A', 'D', 'G', 'B', 'E'],
-      position: chordData.value.position || 1
+     
+      // tuning: ['E', 'A', 'D', 'G', 'B', 'E'],
+      // position: chordData.value.position || 1
     });
     
     // Draw the chord
-    chord.draw({ chord: chordData.value.chord });
+    chord.draw({ chord: chordData.value.chord, position: chordData.value.position  },);
+
+    console.log('chordData', chordData.value);
     
     emit('rendered');
     

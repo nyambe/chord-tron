@@ -48,24 +48,21 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
     placed.set(strNum, { fret, label: note });
   }
 
-  // enforce max span to fit within 5-fret VexChord window
+  // get fret range for positioning
   const minF = Math.min(...frets), maxF = Math.max(...frets);
-  const maxSpan = 4; // VexChord shows 5 frets (position + 4)
-  if (maxF - minF > maxSpan) {
-    throw new Error(`Fret span ${maxF - minF} exceeds max ${maxSpan} for ${cleanNotes.length} notes`);
-  }
+  
+  const position = minF 
 
-  // position = lowest fret > 1, else 1
-  const position = minF > 1 ? minF : 1;
+  console.log('minF', minF);
+  console.log('maxF', maxF);
+  console.log('position', position);
 
-  // build chord array (strings 1→6) with relative fret numbers
+  // build chord array (strings 1→6) with relative fret numbers from position
   const chord = [];
   for (let s = 1; s <= 6; s++) {
     if (placed.has(s)) {
       const { fret, label } = placed.get(s);
-      // Convert absolute fret to relative fret within the 5-fret window
-      const relativeFret = fret - position + 1;
-      chord.push([s, relativeFret, label]);
+      chord.push([s, fret - position + 1, label]);
     } else {
       chord.push([s, "x"]);
     }
