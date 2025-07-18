@@ -87,7 +87,7 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
   if (frettedNotes.length > 1) {
     const fretDistance = Math.max(...frettedNotes) - Math.min(...frettedNotes);
     if (fretDistance > 6) {
-      throw new Error(`Fret span ${fretDistance} exceeds maximum playable distance of 6 frets`);
+      console.log(`Fret span ${fretDistance} exceeds maximum playable distance of 6 frets`);
     }
   }
   
@@ -99,7 +99,13 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
   for (let s = 1; s <= 6; s++) {
     if (placed.has(s)) {
       const { fret, label } = placed.get(s);
-      chord.push([s, fret - position + 1, label]);
+      const relativeFret = fret - position + 1;
+      // Put "x" if relative fret would be negative (doesn't fit the rules)
+      if (relativeFret < 0) {
+        chord.push([s, "x"]);
+      } else {
+        chord.push([s, relativeFret, label]);
+      }
     } else {
       chord.push([s, "x"]);
     }
