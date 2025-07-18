@@ -222,18 +222,20 @@ export class DiminishedScaleElevator {
     scaleNotes.forEach((note, i) => {
       // Drop 2: Take shell chord and drop second voice an octave
       const thirdBelow = this.getScaleDegreeBelow(i, 2);
-      const fourthBelow = this.getScaleDegreeBelow(i, 3);
+      const fourthBelow = this.getScaleDegreeBelow(i, 6);
+      const sixthBelow = this.getScaleDegreeBelow(i, 2);
+      const fifthBelow = this.getScaleDegreeBelow(i, 4);
       
-      const note1 = scaleNotes[fourthBelow];  // Root
-      const note2 = scaleNotes[thirdBelow];   // Third (dropped octave)
-      const note3 = scaleNotes[i];            // Top note
-      const note4 = scaleNotes[thirdBelow];   // Third (original position)
-      
-      notes.push(`${note1}-${note2}(low)-${note3}-${note4}`);
-      intervals.push([fourthBelow, thirdBelow, i, thirdBelow]);
+      const note1 = scaleNotes[thirdBelow];  // Root
+      const note2 = scaleNotes[fourthBelow];   // Third (dropped octave)
+      const note3 = scaleNotes[fifthBelow];            // Top note
+      const note4 = scaleNotes[i];   // Third (original position)
+
+      notes.push(`${note1}-${note2}-${note3}-${note4}`);
+      intervals.push([thirdBelow, fourthBelow, fifthBelow, i]);
       intervalNames.push([
-        INTERVAL_NAMES[scaleIntervals[fourthBelow]], 
-        INTERVAL_NAMES[scaleIntervals[thirdBelow]] + '(low)', 
+        INTERVAL_NAMES[scaleIntervals[thirdBelow]], 
+        INTERVAL_NAMES[scaleIntervals[thirdBelow]], 
         INTERVAL_NAMES[scaleIntervals[i]], 
         INTERVAL_NAMES[scaleIntervals[thirdBelow]]
       ]);
