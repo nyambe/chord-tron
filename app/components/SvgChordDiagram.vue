@@ -231,9 +231,10 @@ const getScaleDegreeForNote = (noteName: string): string => {
             <!-- Scale degree label -->
             <text 
               :x="startX + (6 - stringData[0]) * stringSpacing" 
-              :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 1" 
+              :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 2" 
               text-anchor="middle" 
-              class="text-xs font-bold fill-white"
+              class="text-[10px] font-bold fill-white"
+              style="font-family: Arial, sans-serif;"
             >
               {{ getScaleDegreeForNote(stringData[2]) }}
             </text>
