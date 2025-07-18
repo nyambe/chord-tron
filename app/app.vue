@@ -68,6 +68,7 @@ const generateElevator = async () => {
     
     if (response.success) {
       currentElevator.value = response.elevator;
+      selectedScaleDegree.value = 1; // Auto-select scale degree 1
     } else {
       elevatorError.value = response.error || 'Failed to generate elevator system';
     }
@@ -96,7 +97,7 @@ const handleStringCombinationChange = () => {
 // Handle level selection
 const handleLevelChange = (level: number) => {
   selectedLevel.value = level;
-  selectedScaleDegree.value = null;
+  selectedScaleDegree.value = 1;
 };
 
 // Handle scale degree selection
