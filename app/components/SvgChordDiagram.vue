@@ -131,12 +131,12 @@ const getScaleDegreeColor = (degree: number) => {
         <!-- Position marker (if position > 1) -->
         <text 
           v-if="chordData.position > 1"
-          :x="startX - 10" 
+          :x="startX - 15" 
           :y="startY + fretHeight / 2" 
           text-anchor="middle" 
           class="text-xs font-bold fill-gray-700"
         >
-          {{ chordData.position }}
+          {{ chordData.position }}fr
         </text>
         
         <!-- Fret lines (horizontal) -->
@@ -154,9 +154,9 @@ const getScaleDegreeColor = (degree: number) => {
         <!-- String lines (vertical) -->
         <g v-for="string in 6" :key="`string-${string}`">
           <line 
-            :x1="startX + (string - 1) * stringSpacing" 
+            :x1="startX + (6 - string) * stringSpacing" 
             :y1="startY" 
-            :x2="startX + (string - 1) * stringSpacing" 
+            :x2="startX + (6 - string) * stringSpacing" 
             :y2="startY + 5 * fretHeight" 
             stroke="#666" 
             stroke-width="1"
@@ -168,7 +168,7 @@ const getScaleDegreeColor = (degree: number) => {
           <g v-if="stringData[1] === 'x'">
             <!-- Muted string (X) -->
             <text 
-              :x="startX + (stringData[0] - 1) * stringSpacing" 
+              :x="startX + (6 - stringData[0]) * stringSpacing" 
               :y="startY - 8" 
               text-anchor="middle" 
               class="text-sm font-bold fill-gray-500"
@@ -179,7 +179,7 @@ const getScaleDegreeColor = (degree: number) => {
           <g v-else-if="stringData[1] === 0">
             <!-- Open string (O) -->
             <circle 
-              :cx="startX + (stringData[0] - 1) * stringSpacing" 
+              :cx="startX + (6 - stringData[0]) * stringSpacing" 
               :cy="startY - 8" 
               r="6" 
               fill="none" 
@@ -190,7 +190,7 @@ const getScaleDegreeColor = (degree: number) => {
           <g v-else>
             <!-- Fretted note -->
             <circle 
-              :cx="startX + (stringData[0] - 1) * stringSpacing" 
+              :cx="startX + (6 - stringData[0]) * stringSpacing" 
               :cy="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2" 
               r="8" 
               :fill="getScaleDegreeColor(scaleDegree)"
@@ -199,7 +199,7 @@ const getScaleDegreeColor = (degree: number) => {
             />
             <!-- Note label -->
             <text 
-              :x="startX + (stringData[0] - 1) * stringSpacing" 
+              :x="startX + (6 - stringData[0]) * stringSpacing" 
               :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 1" 
               text-anchor="middle" 
               class="text-xs font-bold fill-white"
@@ -208,7 +208,7 @@ const getScaleDegreeColor = (degree: number) => {
             </text>
             <!-- Debug: show fret calculation -->
             <text 
-              :x="startX + (stringData[0] - 1) * stringSpacing" 
+              :x="startX + (6 - stringData[0]) * stringSpacing" 
               :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 20" 
               text-anchor="middle" 
               class="text-xs fill-red-500"
@@ -221,7 +221,7 @@ const getScaleDegreeColor = (degree: number) => {
         <!-- String names at bottom -->
         <g v-for="(tuning, index) in stringTunings" :key="`tuning-${index}`">
           <text 
-            :x="startX + index * stringSpacing" 
+            :x="startX + (5 - index) * stringSpacing" 
             :y="height - 10" 
             text-anchor="middle" 
             class="text-xs fill-gray-500"
