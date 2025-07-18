@@ -235,9 +235,9 @@ export class DiminishedScaleElevator {
       intervals.push([thirdBelow, fourthBelow, fifthBelow, i]);
       intervalNames.push([
         INTERVAL_NAMES[scaleIntervals[thirdBelow]], 
-        INTERVAL_NAMES[scaleIntervals[thirdBelow]], 
-        INTERVAL_NAMES[scaleIntervals[i]], 
-        INTERVAL_NAMES[scaleIntervals[thirdBelow]]
+        INTERVAL_NAMES[scaleIntervals[fourthBelow]], 
+        INTERVAL_NAMES[scaleIntervals[fifthBelow]], 
+        INTERVAL_NAMES[scaleIntervals[i]]
       ]);
     });
     
