@@ -123,6 +123,21 @@ export const INTERVAL_NAMES = {
   11: 'seventh'
 };
 
+export const INTERVAL_NOTATION = {
+  0: 'R',
+  1: 'm2',
+  2: '2',
+  3: 'm3',
+  4: '3',
+  5: '4',
+  6: 'b5',
+  7: '5',
+  8: 'b6',
+  9: '6',
+  10: 'b7',
+  11: '7',
+}
+
 export const UNRELATED_DIM_INTERVALS = [2, 5, 8, 11]; // second, fourth, sixth_dim, seventh
 
 export const SCALE_DEFINITIONS: Record<ScaleType, ScaleDefinition> = {

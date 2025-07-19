@@ -238,15 +238,6 @@ const getScaleDegreeForNote = (noteName: string): string => {
             >
               {{ getScaleDegreeForNote(stringData[2]) }}
             </text>
-            <!-- Debug: show fret calculation -->
-            <text 
-              :x="startX + (6 - stringData[0]) * stringSpacing" 
-              :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 20" 
-              text-anchor="middle" 
-              class="text-xs fill-red-500"
-            >
-              R{{ stringData[1] }}
-            </text>
           </g>
         </g>
         
