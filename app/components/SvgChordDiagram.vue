@@ -58,15 +58,6 @@ const fetchChordData = async () => {
     }
 
     chordData.value = response.chordData;
-    
-    // Debug: Log API response and calculations
-    console.log('=== SvgChordDiagram Debug ===');
-    console.log('Input notes:', props.chordNotes);
-    console.log('Target string:', props.targetString);
-    console.log('API Response:', response.chordData);
-    console.log('Chord array:', response.chordData.chord);
-    console.log('Position:', response.chordData.position);
-    
     emit('rendered');
     
   } catch (error) {
@@ -267,12 +258,6 @@ const getIntervalForNote = (noteName: string): string => {
         </text>
       </svg>
       
-      <!-- Debug info -->
-      <div class="mt-1 text-xs text-gray-400 text-center">
-        <div>Position: {{ chordData.position }}</div>
-        <div>Notes: {{ chordNotes.join('-') }}</div>
-        <div>Chord: {{ JSON.stringify(chordData.chord) }}</div>
-      </div>
     </div>
   </div>
 </template>
