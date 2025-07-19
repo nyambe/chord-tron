@@ -225,6 +225,7 @@ onMounted(() => {
             :scale-name="currentElevator.scaleName"
             :target-string="selectedStringCombination.strings[0]"
             :string-description="selectedStringCombination.description"
+            :root-note="currentElevator.rootNote"
           />
         </div>
 
@@ -235,6 +236,7 @@ onMounted(() => {
             :string-combination="selectedStringCombination"
             :scale-name="currentElevator.scaleName"
             :scale-notes="currentElevator.scaleNotes"
+            :root-note="currentElevator.rootNote"
           />
         </div>
 

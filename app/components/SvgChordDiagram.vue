@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { INTERVAL_NOTATION } from '~/types/diminished-scales';
+
 interface Props {
   chordNotes: string[];
   chordName?: string;
@@ -8,6 +10,7 @@ interface Props {
   harmony?: boolean;
   scaleDegree?: number;
   scaleNotes?: string[];
+  rootNote?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -102,34 +105,33 @@ const getScaleDegreeColor = (degree: number) => {
   return colors[(degree - 1) % 8];
 };
 
-// Calculate scale degree for a note
-const getScaleDegreeForNote = (noteName: string): string => {
-  if (!props.scaleNotes || props.scaleNotes.length === 0) {
-    return noteName; // Fallback to note name if no scale context
+// Chromatic notes for interval calculation
+const chromaticNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+// Convert note name to semitone number
+const noteToSemitone = (note: string): number => {
+  const cleanNote = note.replace(/\d+$/, ''); // Remove octave
+  return chromaticNotes.indexOf(cleanNote);
+};
+
+// Calculate interval notation for a note relative to root
+const getIntervalForNote = (noteName: string): string => {
+  // Use rootNote prop if available, otherwise first note in scaleNotes, otherwise fallback
+  const root = props.rootNote || (props.scaleNotes && props.scaleNotes[0]) || 'C';
+  
+  const noteClean = noteName.replace(/\d+$/, ''); // Remove octave
+  const rootSemitone = noteToSemitone(root);
+  const noteSemitone = noteToSemitone(noteClean);
+  
+  if (rootSemitone === -1 || noteSemitone === -1) {
+    return noteName; // Fallback if note not found
   }
   
-  // Find the note in the scale
-  const scaleIndex = props.scaleNotes.findIndex(scaleNote => scaleNote === noteName);
+  // Calculate semitone distance (handle wrapping)
+  const interval = (noteSemitone - rootSemitone + 12) % 12;
   
-  if (scaleIndex === -1) {
-    return '?'; // Note not found in scale
-  }
-  
-  // Convert to scale degree (1-based)
-  const scaleDegree = scaleIndex + 1;
-  
-  // Handle the diminished scale degrees: 1,2,3,4,5,5#,6,7
-  switch (scaleDegree) {
-    case 1: return '1';
-    case 2: return '2';
-    case 3: return '3';
-    case 4: return '4';
-    case 5: return '5';
-    case 6: return '5#';
-    case 7: return '6';
-    case 8: return '7';
-    default: return scaleDegree.toString();
-  }
+  // Return interval notation
+  return INTERVAL_NOTATION[interval as keyof typeof INTERVAL_NOTATION] || '?';
 };
 </script>
 
@@ -228,7 +230,7 @@ const getScaleDegreeForNote = (noteName: string): string => {
               stroke="white" 
               stroke-width="2"
             />
-            <!-- Scale degree label -->
+            <!-- Interval notation label -->
             <text 
               :x="startX + (6 - stringData[0]) * stringSpacing" 
               :y="startY + (stringData[1] - 1) * fretHeight + fretHeight / 2 + 2" 
@@ -236,7 +238,7 @@ const getScaleDegreeForNote = (noteName: string): string => {
               class="text-[10px] font-bold fill-white"
               style="font-family: Arial, sans-serif;"
             >
-              {{ getScaleDegreeForNote(stringData[2]) }}
+              {{ getIntervalForNote(stringData[2]) }}
             </text>
           </g>
         </g>

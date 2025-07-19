@@ -6,6 +6,7 @@ interface Props {
   stringCombination: StringCombination;
   scaleName: string;
   scaleNotes?: string[];
+  rootNote?: string;
 }
 
 const props = defineProps<Props>();
@@ -79,11 +80,11 @@ const getScaleDegreeColor = (degree: number) => {
           :target-string="stringCombination.strings[0]"
           :scale-degree="scaleDegree"
           :scale-notes="scaleNotes"
+          :root-note="rootNote"
           :width="120"
           :height="160"
           @error="(error) => console.warn(`Chord ${scaleDegree} error:`, error)"
         />
-        <pre>{{ getChordNotes(scaleDegree - 1) }}</pre>
       </div>
     </div>
     
