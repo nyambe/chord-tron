@@ -25,5 +25,11 @@
       "mcp__playwright__browser_snapshot"
     ],
     "deny": []
-  }
+  },
+  "enabledMcpjsonServers": [
+    "firebase",
+    "nuxt",
+    "playwright",
+    "sequential-thinking"
+  ]
 }
