@@ -151,9 +151,34 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
     if (placed.has(s)) {
       const { fret, label } = placed.get(s);
       const relativeFret = fret - position + 1;
-      // Put "x" if relative fret would be negative (doesn't fit the rules)
+      // If relative fret is negative, find closest alternative octave of the same note
       if (relativeFret < 0) {
-        chord.push([s, "x"]);
+        const stringDef = FRETBOARD.strings.find(str => str.string === s);
+        if (stringDef) {
+          // Find all possible fret positions for this note on this string
+          const allFrets: number[] = [];
+          stringDef.notes.forEach((n, fretIndex) => {
+            if (n.replace(/\d+$/, "") === label) {
+              allFrets.push(fretIndex);
+            }
+          });
+          
+          // Find the fret that gives the smallest positive relative fret
+          const validFrets = allFrets
+            .map(fret => ({ fret, relative: fret - position + 1 }))
+            .filter(f => f.relative > 0)
+            .sort((a, b) => a.relative - b.relative);
+            
+          if (validFrets.length > 0) {
+            chord.push([s, validFrets[0].relative, label]);
+          } else {
+            // Fallback: use the highest fret position available
+            const highestFret = Math.max(...allFrets);
+            chord.push([s, highestFret - position + 1, label]);
+          }
+        } else {
+          chord.push([s, "x"]);
+        }
       } else {
         chord.push([s, relativeFret, label]);
       }
