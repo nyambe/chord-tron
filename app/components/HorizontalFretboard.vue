@@ -167,33 +167,33 @@ const getIntervalForNote = (noteName: string): string => {
         
         <!-- Scale note positions -->
         <g v-for="pos in fretPositions" :key="`note-${pos.fret}`">
-          <!-- Note circle -->
+          <!-- Note dot (colored circle without text) -->
           <circle 
             :cx="startX + pos.fret * fretSpacing" 
             :cy="stringY" 
-            r="12" 
+            r="8" 
             :fill="getScaleDegreeColor(pos.scaleDegree)"
             stroke="white" 
             stroke-width="2"
           />
           
-          <!-- Note name -->
+          <!-- Note name below fret -->
           <text 
             :x="startX + pos.fret * fretSpacing" 
-            :y="stringY + 1" 
+            :y="stringY + 40" 
             text-anchor="middle" 
-            class="text-xs font-bold fill-white"
+            class="text-xs font-bold"
+            :fill="getScaleDegreeColor(pos.scaleDegree)"
           >
             {{ pos.note }}
           </text>
           
-          <!-- Interval notation below -->
+          <!-- Interval notation below note name -->
           <text 
             :x="startX + pos.fret * fretSpacing" 
-            :y="stringY + 50" 
+            :y="stringY + 55" 
             text-anchor="middle" 
-            class="text-xs font-semibold"
-            :fill="getScaleDegreeColor(pos.scaleDegree)"
+            class="text-xs font-semibold text-gray-600"
           >
             {{ getIntervalForNote(pos.note) }}
           </text>

@@ -25,6 +25,18 @@ const getChordName = (scaleDegree: number): string => {
   return `${props.levelData.levelName} ${scaleDegree}`;
 };
 
+// Get formatted chord notes with letters in parentheses
+const getFormattedChordNotes = (index: number): string => {
+  const notes = getChordNotes(index);
+  if (notes.length === 0) return '';
+  
+  // Extract just the note letters (remove octave numbers)
+  const noteLetters = notes.map(note => note.replace(/\d+$/, ''));
+  
+  // Format as: interval-interval (N-N-N)
+  return `${notes.join('-')} (${noteLetters.join('-')})`;
+};
+
 // Colors for scale degrees
 const getScaleDegreeColor = (degree: number) => {
   const colors = [
@@ -69,7 +81,7 @@ const getScaleDegreeColor = (degree: number) => {
             {{ scaleDegree }}
           </div>
           <div class="text-xs text-gray-600">
-            {{ getChordNotes(scaleDegree - 1).join('-') }}
+            {{ getFormattedChordNotes(scaleDegree - 1) }}
           </div>
         </div>
         
@@ -92,7 +104,7 @@ const getScaleDegreeColor = (degree: number) => {
     <div class="bg-gray-50 rounded-lg p-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <h4 class="font-semibold mb-2">Level {{ levelData.levelNumber }}: {{ levelData.levelName }}</h4>
+          <h4 class="font-semibold mb-2">{{ levelData.levelName }}</h4>
           <p class="text-gray-600">{{ levelData.description }}</p>
         </div>
         <div>

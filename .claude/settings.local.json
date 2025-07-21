@@ -22,7 +22,8 @@
       "WebFetch(domain:github.com)",
       "Bash(lsof:*)",
       "Bash(cd:*)",
-      "mcp__playwright__browser_snapshot"
+      "mcp__playwright__browser_snapshot",
+      "mcp__sequential-thinking__sequentialthinking"
     ],
     "deny": []
   },
