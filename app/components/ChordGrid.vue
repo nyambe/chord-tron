@@ -25,7 +25,7 @@ const getChordName = (scaleDegree: number): string => {
   return `${props.levelData.levelName} ${scaleDegree}`;
 };
 
-// Get formatted chord notes with interval notation in parentheses
+// Get formatted chord notes with only interval notation
 const getFormattedChordNotes = (index: number): string => {
   const notes = getChordNotes(index);
   if (notes.length === 0) return '';
@@ -33,8 +33,8 @@ const getFormattedChordNotes = (index: number): string => {
   // Get interval notation for each note
   const intervalNotations = notes.map(note => getIntervalForNote(note));
   
-  // Format as: note-note (interval-interval)
-  return `${notes.join('-')} (${intervalNotations.join('-')})`;
+  // Return only interval notation separated by dashes
+  return intervalNotations.join('-');
 };
 
 // Convert note name to semitone number
@@ -126,6 +126,11 @@ const getScaleDegreeColor = (degree: number) => {
           <div class="text-xs text-gray-600">
             {{ getFormattedChordNotes(scaleDegree - 1) }}
           </div>
+          
+          <!-- Debug: Show actual note data -->
+          <div class="text-xs text-gray-400 mt-1">
+            <pre>{{ JSON.stringify(getChordNotes(scaleDegree - 1), null, 2) }}</pre>
+          </div>
         </div>
         
         <!-- Chord diagram -->
@@ -154,6 +159,12 @@ const getScaleDegreeColor = (degree: number) => {
           <h4 class="font-semibold mb-2">Construction Pattern:</h4>
           <p class="text-gray-600">{{ levelData.pattern }}</p>
         </div>
+      </div>
+      
+      <!-- Debug: Show raw levelData -->
+      <div class="mt-4 p-2 bg-gray-100 rounded">
+        <h5 class="text-xs font-semibold mb-2">Debug - Raw levelData.notes:</h5>
+        <pre class="text-xs text-gray-600">{{ JSON.stringify(levelData.notes, null, 2) }}</pre>
       </div>
       
       <!-- Interval names for each scale degree -->

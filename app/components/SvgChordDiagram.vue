@@ -229,7 +229,7 @@ const getIntervalForNote = (noteName: string): string => {
               class="text-[10px] font-bold fill-white"
               style="font-family: Arial, sans-serif;"
             >
-              {{ stringData[2].replace(/\d+$/, '') }} ({{ getIntervalForNote(stringData[2]) }})
+              {{ getIntervalForNote(stringData[2]) }}
             </text>
           </g>
         </g>
@@ -257,6 +257,12 @@ const getIntervalForNote = (noteName: string): string => {
           Degree {{ scaleDegree }}
         </text>
       </svg>
+      
+      <!-- Debug: Show chord data object -->
+      <div class="mt-2 p-2 bg-gray-100 rounded text-xs">
+        <div class="font-semibold mb-1">Debug - Chord Data:</div>
+        <pre class="text-gray-600 whitespace-pre-wrap">{{ JSON.stringify(chordData, null, 2) }}</pre>
+      </div>
       
     </div>
   </div>
