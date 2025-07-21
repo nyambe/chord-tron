@@ -129,83 +129,6 @@ onMounted(() => {
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      
-      <!-- Scale Selection Panel -->
-      <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
-        <h2 class="text-lg font-semibold mb-4">Scale Configuration</h2>
-        
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <!-- Root Note -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Root Note</label>
-            <USelect
-              v-model="selectedRoot"
-              :items="rootOptions"
-              @change="handleRootChange"
-            />
-          </div>
-
-          <!-- Scale Type -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Scale Type</label>
-            <USelect
-              v-model="selectedScaleType"
-              :items="scaleTypeOptions"
-              @change="handleScaleTypeChange"
-            />
-          </div>
-
-          <!-- Target String -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Target String</label>
-            <USelect
-              v-model="selectedStringCombination"
-              :items="stringCombinationOptions"
-              @change="handleStringCombinationChange"
-            />
-            <p class="text-xs text-gray-500 mt-1">{{ selectedStringCombination.description }}</p>
-          </div>
-
-          <!-- Level Selection -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Chord Level</label>
-            <div class="grid grid-cols-3 gap-1">
-              <UButton
-                v-for="levelDef in levelDefinitions"
-                :key="levelDef.level"
-                :variant="selectedLevel === levelDef.level ? 'solid' : 'outline'"
-                :color="selectedLevel === levelDef.level ? levelDef.color : 'neutral'"
-                size="xs"
-                @click="handleLevelChange(levelDef.level)"
-              >
-                {{ levelDef.level }}
-              </UButton>
-            </div>
-            <p class="text-xs text-gray-500 mt-1">
-              {{ levelDefinitions.find(l => l.level === selectedLevel)?.name }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Loading/Error States -->
-        <div v-if="isGeneratingElevator" class="mt-4">
-          <UAlert
-            icon="i-heroicons-arrow-path"
-            title="Generating"
-            description="Building scale system..."
-            color="info"
-          />
-        </div>
-
-        <div v-if="elevatorError" class="mt-4">
-          <UAlert
-            icon="i-heroicons-exclamation-triangle"
-            title="Generation Error"
-            :description="elevatorError"
-            color="error"
-          />
-        </div>
-      </div>
 
       <!-- Scale Display -->
       <div v-if="currentElevator" class="space-y-8">
@@ -227,6 +150,83 @@ onMounted(() => {
             :string-description="selectedStringCombination.description"
             :root-note="currentElevator.rootNote"
           />
+        </div>
+
+        <!-- Scale Configuration Panel -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+          <h2 class="text-lg font-semibold mb-4">Scale Configuration</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Root Note -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Root Note</label>
+              <USelect
+                v-model="selectedRoot"
+                :items="rootOptions"
+                @change="handleRootChange"
+              />
+            </div>
+
+            <!-- Scale Type -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Scale Type</label>
+              <USelect
+                v-model="selectedScaleType"
+                :items="scaleTypeOptions"
+                @change="handleScaleTypeChange"
+              />
+            </div>
+
+            <!-- Target String -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Target String</label>
+              <USelect
+                v-model="selectedStringCombination"
+                :items="stringCombinationOptions"
+                @change="handleStringCombinationChange"
+              />
+              <p class="text-xs text-gray-500 mt-1">{{ selectedStringCombination.description }}</p>
+            </div>
+
+            <!-- Level Selection -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Chord Level</label>
+              <div class="grid grid-cols-3 gap-1">
+                <UButton
+                  v-for="levelDef in levelDefinitions"
+                  :key="levelDef.level"
+                  :variant="selectedLevel === levelDef.level ? 'solid' : 'outline'"
+                  :color="selectedLevel === levelDef.level ? levelDef.color : 'neutral'"
+                  size="xs"
+                  @click="handleLevelChange(levelDef.level)"
+                >
+                  {{ levelDef.name }}
+                </UButton>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">
+                {{ levelDefinitions.find(l => l.level === selectedLevel)?.name }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Loading/Error States -->
+          <div v-if="isGeneratingElevator" class="mt-4">
+            <UAlert
+              icon="i-heroicons-arrow-path"
+              title="Generating"
+              description="Building scale system..."
+              color="info"
+            />
+          </div>
+
+          <div v-if="elevatorError" class="mt-4">
+            <UAlert
+              icon="i-heroicons-exclamation-triangle"
+              title="Generation Error"
+              :description="elevatorError"
+              color="error"
+            />
+          </div>
         </div>
 
         <!-- Chord Grid -->
