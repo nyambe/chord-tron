@@ -229,7 +229,7 @@ const getIntervalForNote = (noteName: string): string => {
               class="text-[10px] font-bold fill-white"
               style="font-family: Arial, sans-serif;"
             >
-              {{ getIntervalForNote(stringData[2]) }} ({{ stringData[2].replace(/\d+$/, '') }})
+              {{ stringData[2].replace(/\d+$/, '') }} ({{ getIntervalForNote(stringData[2]) }})
             </text>
           </g>
         </g>

@@ -25,16 +25,59 @@ const getChordName = (scaleDegree: number): string => {
   return `${props.levelData.levelName} ${scaleDegree}`;
 };
 
-// Get formatted chord notes with letters in parentheses
+// Get formatted chord notes with interval notation in parentheses
 const getFormattedChordNotes = (index: number): string => {
   const notes = getChordNotes(index);
   if (notes.length === 0) return '';
   
-  // Extract just the note letters (remove octave numbers)
-  const noteLetters = notes.map(note => note.replace(/\d+$/, ''));
+  // Get interval notation for each note
+  const intervalNotations = notes.map(note => getIntervalForNote(note));
   
-  // Format as: interval-interval (N-N-N)
-  return `${notes.join('-')} (${noteLetters.join('-')})`;
+  // Format as: note-note (interval-interval)
+  return `${notes.join('-')} (${intervalNotations.join('-')})`;
+};
+
+// Convert note name to semitone number
+const noteToSemitone = (note: string): number => {
+  const chromaticNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const cleanNote = note.replace(/\d+$/, ''); // Remove octave
+  return chromaticNotes.indexOf(cleanNote);
+};
+
+// Calculate interval notation for a note relative to root
+const getIntervalForNote = (noteName: string): string => {
+  // Import the INTERVAL_NOTATION from types
+  const INTERVAL_NOTATION = {
+    0: 'R',    // Root
+    1: 'm2',   // Minor 2nd  
+    2: '2',    // Major 2nd
+    3: 'm3',   // Minor 3rd
+    4: '3',    // Major 3rd
+    5: '4',    // Perfect 4th
+    6: 'b5',   // Tritone
+    7: '5',    // Perfect 5th
+    8: 'b6',   // Minor 6th
+    9: '6',    // Major 6th
+    10: 'b7',  // Minor 7th
+    11: '7'    // Major 7th
+  };
+
+  // Use rootNote prop if available, otherwise first note in scaleNotes, otherwise fallback
+  const root = props.rootNote || (props.scaleNotes && props.scaleNotes[0]) || 'C';
+  
+  const noteClean = noteName.replace(/\d+$/, ''); // Remove octave
+  const rootSemitone = noteToSemitone(root);
+  const noteSemitone = noteToSemitone(noteClean);
+  
+  if (rootSemitone === -1 || noteSemitone === -1) {
+    return noteName; // Fallback if note not found
+  }
+  
+  // Calculate semitone distance (handle wrapping)
+  const interval = (noteSemitone - rootSemitone + 12) % 12;
+  
+  // Return interval notation
+  return INTERVAL_NOTATION[interval as keyof typeof INTERVAL_NOTATION] || '?';
 };
 
 // Colors for scale degrees

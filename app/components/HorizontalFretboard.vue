@@ -119,7 +119,9 @@ const getIntervalForNote = (noteName: string): string => {
           :y="stringY - 15" 
           :width="endX - startX" 
           height="30" 
-          fill="#d4a574" 
+          fill="white" 
+          stroke="#d1d5db"
+          stroke-width="2"
           rx="4"
         />
         
@@ -140,12 +142,12 @@ const getIntervalForNote = (noteName: string): string => {
             :y1="stringY - 20" 
             :x2="startX + fret * fretSpacing" 
             :y2="stringY + 20" 
-            stroke="#666" 
-            stroke-width="2"
+            stroke="#333" 
+            stroke-width="3"
           />
           <text 
             :x="startX + fret * fretSpacing" 
-            :y="stringY + 35" 
+            :y="stringY + 80" 
             text-anchor="middle" 
             class="text-xs fill-gray-600"
           >
@@ -160,8 +162,8 @@ const getIntervalForNote = (noteName: string): string => {
             :y1="stringY - 10" 
             :x2="startX + fret * fretSpacing" 
             :y2="stringY + 10" 
-            stroke="#999" 
-            stroke-width="1"
+            stroke="#666" 
+            stroke-width="2"
           />
         </g>
         
@@ -180,7 +182,7 @@ const getIntervalForNote = (noteName: string): string => {
           <!-- Note name below fret -->
           <text 
             :x="startX + pos.fret * fretSpacing" 
-            :y="stringY + 40" 
+            :y="stringY + 50" 
             text-anchor="middle" 
             class="text-xs font-bold"
             :fill="getScaleDegreeColor(pos.scaleDegree)"
@@ -191,7 +193,7 @@ const getIntervalForNote = (noteName: string): string => {
           <!-- Interval notation below note name -->
           <text 
             :x="startX + pos.fret * fretSpacing" 
-            :y="stringY + 55" 
+            :y="stringY + 65" 
             text-anchor="middle" 
             class="text-xs font-semibold text-gray-600"
           >
