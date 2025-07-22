@@ -124,7 +124,7 @@ const getScaleDegreeColor = (degree: number) => {
             {{ scaleDegree }}
           </div>
           <div class="text-xs text-gray-600">
-            {{ getFormattedChordNotes(scaleDegree - 1) }}
+            {{ getFormattedChordNotes(scaleDegree - 1) }} ({{ getChordNotes(scaleDegree - 1) }})
           </div>
           
           <!-- Debug: Show actual note data -->
