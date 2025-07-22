@@ -54,13 +54,22 @@ const fretPositions = computed(() => {
   return positions;
 });
 
-// SVG dimensions and spacing
-const fretboardWidth = 800;
+// SVG dimensions and spacing - responsive
 const fretboardHeight = 120;
 const startX = 60;
-const endX = fretboardWidth - 60;
 const stringY = fretboardHeight / 2;
-const fretSpacing = (endX - startX) / 24; // 24 frets
+
+// Calculate responsive width based on container
+const fretboardWidth = computed(() => {
+  // Use reactive windowWidth for better responsiveness
+  const screenWidth = windowWidth.value;
+  if (screenWidth < 640) return Math.max(400, screenWidth - 40); // Mobile
+  if (screenWidth < 1024) return Math.max(600, screenWidth * 0.8); // Tablet
+  return Math.min(1000, screenWidth * 0.9); // Desktop
+});
+
+const endX = computed(() => fretboardWidth.value - 60);
+const fretSpacing = computed(() => (endX.value - startX) / 24); // 24 frets
 
 // Colors for different scale degrees
 const getScaleDegreeColor = (degree: number) => {
@@ -102,17 +111,39 @@ const getIntervalForNote = (noteName: string): string => {
   // Return interval notation
   return INTERVAL_NOTATION[interval as keyof typeof INTERVAL_NOTATION] || '?';
 };
+
+// Handle window resize for responsive fretboard
+const windowWidth = ref(800);
+
+const updateWindowWidth = () => {
+  if (typeof window !== 'undefined') {
+    windowWidth.value = window.innerWidth;
+  }
+};
+
+onMounted(() => {
+  updateWindowWidth();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', updateWindowWidth);
+  }
+});
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updateWindowWidth);
+  }
+});
 </script>
 
 <template>
-  <div class="horizontal-fretboard">
+  <div class="horizontal-fretboard w-full">
     <div class="mb-4">
       <h3 class="text-lg font-semibold">{{ scaleName }} on {{ stringDescription }}</h3>
       <p class="text-sm text-gray-600">Scale degrees and fret positions</p>
     </div>
     
-    <div class="fretboard-container bg-amber-50 rounded-lg p-4 overflow-x-auto">
-      <svg :width="fretboardWidth" :height="fretboardHeight" class="w-full h-auto">
+    <div class="fretboard-container bg-amber-50 rounded-lg p-4 overflow-x-auto w-full">
+      <svg :width="fretboardWidth" :height="fretboardHeight" :viewBox="`0 0 ${fretboardWidth} ${fretboardHeight}`" class="w-full h-auto max-w-full">
         <!-- Fretboard background -->
         <rect 
           :x="startX" 
@@ -252,11 +283,17 @@ const getIntervalForNote = (noteName: string): string => {
 
 .fretboard-container {
   border: 2px solid #d1d5db;
+  width: 100%;
 }
 
 svg {
   display: block;
   max-width: 100%;
   height: auto;
+  width: 100%;
+}
+
+.horizontal-fretboard {
+  width: 100%;
 }
 </style>

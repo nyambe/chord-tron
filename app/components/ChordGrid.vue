@@ -37,6 +37,21 @@ const getFormattedChordNotes = (index: number): string => {
   return intervalNotations.join('-');
 };
 
+// Get formatted chord header with note(interval) format
+const getFormattedChordHeader = (index: number): string => {
+  const notes = getChordNotes(index);
+  if (notes.length === 0) return '';
+  
+  // Format each note as "Note(Interval)"
+  const formattedNotes = notes.map(note => {
+    const interval = getIntervalForNote(note);
+    return `${note}(${interval})`;
+  });
+  
+  // Join with dashes
+  return formattedNotes.join('-');
+};
+
 // Convert note name to semitone number
 const noteToSemitone = (note: string): number => {
   const chromaticNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -124,7 +139,7 @@ const getScaleDegreeColor = (degree: number) => {
             {{ scaleDegree }}
           </div>
           <div class="text-xs text-gray-600">
-            {{ getFormattedChordNotes(scaleDegree - 1) }} ({{ getChordNotes(scaleDegree - 1) }})
+            {{ getFormattedChordHeader(scaleDegree - 1) }}
           </div>
           
           <!-- Debug: Show actual note data -->
