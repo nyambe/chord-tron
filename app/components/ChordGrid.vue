@@ -124,7 +124,7 @@ const getScaleDegreeColor = (degree: number) => {
     </div>
     
     <!-- Grid of chord diagrams -->
-    <div class="grid grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
       <div 
         v-for="scaleDegree in 8" 
         :key="`degree-${scaleDegree}`"
@@ -138,7 +138,7 @@ const getScaleDegreeColor = (degree: number) => {
           >
             {{ scaleDegree }}
           </div>
-          <div class="text-xs text-gray-600">
+          <div class="text-sm font-semibold text-gray-700 mb-1">
             {{ getFormattedChordHeader(scaleDegree - 1) }}
           </div>
           
@@ -156,8 +156,8 @@ const getScaleDegreeColor = (degree: number) => {
           :scale-degree="scaleDegree"
           :scale-notes="scaleNotes"
           :root-note="rootNote"
-          :width="120"
-          :height="160"
+          :width="150"
+          :height="200"
           @error="(error) => console.warn(`Chord ${scaleDegree} error:`, error)"
         />
       </div>
@@ -214,11 +214,12 @@ const getScaleDegreeColor = (degree: number) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.5rem;
+  padding: 1rem;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   background: white;
   transition: all 0.2s ease;
+  min-height: 280px;
 }
 
 .chord-grid-item:hover {
@@ -230,9 +231,5 @@ const getScaleDegreeColor = (degree: number) => {
   gap: 1rem;
 }
 
-@media (max-width: 768px) {
-  .grid-cols-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
+/* Remove old mobile override since we're using responsive classes */
 </style>

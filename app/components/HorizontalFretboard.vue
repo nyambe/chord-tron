@@ -63,9 +63,9 @@ const stringY = fretboardHeight / 2;
 const fretboardWidth = computed(() => {
   // Use reactive windowWidth for better responsiveness
   const screenWidth = windowWidth.value;
-  if (screenWidth < 640) return Math.max(400, screenWidth - 40); // Mobile
-  if (screenWidth < 1024) return Math.max(600, screenWidth * 0.8); // Tablet
-  return Math.min(1000, screenWidth * 0.9); // Desktop
+  if (screenWidth < 640) return Math.max(800, screenWidth - 20); // Mobile - ensure enough space for content
+  if (screenWidth < 1024) return Math.max(900, screenWidth * 0.95); // Tablet
+  return Math.min(1200, screenWidth * 0.95); // Desktop - wider for better content visibility
 });
 
 const endX = computed(() => fretboardWidth.value - 60);
