@@ -55,7 +55,7 @@ const fretPositions = computed(() => {
 });
 
 // SVG dimensions and spacing - responsive
-const fretboardHeight = 120;
+const fretboardHeight = 160; // Increased height to prevent content truncation
 const startX = 60;
 const stringY = fretboardHeight / 2;
 
@@ -95,7 +95,7 @@ const noteToSemitone = (note: string): number => {
 // Calculate interval notation for a note relative to root
 const getIntervalForNote = (noteName: string): string => {
   // Use rootNote prop if available, otherwise first note in scaleNotes, otherwise fallback
-  const root = props.rootNote || (props.scaleNotes && props.scaleNotes[0]) || 'C';
+  const root = props.rootNote || (props.scaleNotes && props.scaleNotes.length > 0 ? props.scaleNotes[0] : null) || 'C';
   
   const noteClean = noteName.replace(/\d+$/, ''); // Remove octave
   const rootSemitone = noteToSemitone(root);
@@ -249,7 +249,7 @@ onUnmounted(() => {
           text-anchor="middle" 
           class="text-xs fill-gray-500"
         >
-          {{ stringTunings[targetString].replace(/\d+$/, '') }}
+          {{ stringTunings[targetString as keyof typeof stringTunings].replace(/\d+$/, '') }}
         </text>
       </svg>
     </div>
