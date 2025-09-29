@@ -1,0 +1,318 @@
+/**
+ * Composable for managing tone progression
+ * Handles time-based and beat-based progression through selected tones
+ */
+
+import type { ProgressionState, ProgressionMode, ToneSelectionMode } from '~/types/metronome'
+import { CIRCLE_OF_FIFTHS, CIRCLE_OF_FOURTHS } from '~/types/metronome'
+
+export const useToneProgression = () => {
+  const { changeTone: setDroneTone } = useDrone()
+  const { onBeat, offBeat } = useMetronome()
+
+  // State management
+  const state = useState<ProgressionState>('progressionState', () => ({
+    mode: 'time' as ProgressionMode,
+    toneSelectionMode: 'manual' as ToneSelectionMode,
+    selectedTones: ['C', 'G', 'D', 'A'], // Default to first few notes of circle
+    currentToneIndex: 0,
+    durationMinutes: 2,
+    beatsPerTone: 16,
+    shouldLoop: true,
+    startTime: null,
+    elapsedBeats: 0
+  }))
+
+  // Timers and intervals
+  let progressionTimer: NodeJS.Timeout | null = null
+  let beatHandler: ((beat: number, time: number) => void) | null = null
+
+  // Get the current tone
+  const getCurrentTone = (): string => {
+    if (state.value.selectedTones.length === 0) return 'C'
+    return state.value.selectedTones[state.value.currentToneIndex]
+  }
+
+  // Get the next tone
+  const getNextTone = (): string | null => {
+    if (state.value.selectedTones.length === 0) return null
+
+    const nextIndex = (state.value.currentToneIndex + 1) % state.value.selectedTones.length
+    return state.value.selectedTones[nextIndex]
+  }
+
+  // Progress to the next tone
+  const progressToNextTone = () => {
+    if (state.value.selectedTones.length === 0) return
+
+    const nextIndex = state.value.currentToneIndex + 1
+
+    if (nextIndex >= state.value.selectedTones.length) {
+      if (state.value.shouldLoop) {
+        state.value.currentToneIndex = 0
+      } else {
+        // Stop progression at the end
+        stopProgression()
+        return
+      }
+    } else {
+      state.value.currentToneIndex = nextIndex
+    }
+
+    // Change the drone tone
+    const newTone = getCurrentTone()
+    setDroneTone(newTone)
+
+    // Reset elapsed beats for beat-based mode
+    if (state.value.mode === 'beats') {
+      state.value.elapsedBeats = 0
+    }
+
+    // Schedule next progression for time-based mode
+    if (state.value.mode === 'time' && progressionTimer) {
+      scheduleNextTimeProgression()
+    }
+  }
+
+  // Schedule the next time-based progression
+  const scheduleNextTimeProgression = () => {
+    if (progressionTimer) {
+      clearTimeout(progressionTimer)
+    }
+
+    const durationMs = state.value.durationMinutes * 60 * 1000
+    progressionTimer = setTimeout(() => {
+      progressToNextTone()
+    }, durationMs)
+  }
+
+  // Handle beat-based progression
+  const handleBeat = (beat: number, time: number) => {
+    state.value.elapsedBeats++
+
+    if (state.value.elapsedBeats >= state.value.beatsPerTone) {
+      progressToNextTone()
+    }
+  }
+
+  // Start progression
+  const startProgression = () => {
+    state.value.currentToneIndex = 0
+    state.value.startTime = Date.now()
+    state.value.elapsedBeats = 0
+
+    // Set initial tone
+    const initialTone = getCurrentTone()
+    setDroneTone(initialTone)
+
+    if (state.value.mode === 'time') {
+      scheduleNextTimeProgression()
+    } else if (state.value.mode === 'beats') {
+      // Register beat handler
+      beatHandler = handleBeat
+      onBeat(beatHandler)
+    }
+  }
+
+  // Stop progression
+  const stopProgression = () => {
+    if (progressionTimer) {
+      clearTimeout(progressionTimer)
+      progressionTimer = null
+    }
+
+    if (beatHandler) {
+      offBeat(beatHandler)
+      beatHandler = null
+    }
+
+    state.value.startTime = null
+    state.value.elapsedBeats = 0
+  }
+
+  // Reset progression
+  const resetProgression = () => {
+    stopProgression()
+    state.value.currentToneIndex = 0
+  }
+
+  // Set progression mode
+  const setProgressionMode = (mode: ProgressionMode) => {
+    const wasRunning = progressionTimer !== null || beatHandler !== null
+    stopProgression()
+    state.value.mode = mode
+    if (wasRunning) {
+      startProgression()
+    }
+  }
+
+  // Set tone selection mode
+  const setToneSelectionMode = (mode: ToneSelectionMode) => {
+    state.value.toneSelectionMode = mode
+
+    if (mode === 'circleOfFifths') {
+      state.value.selectedTones = [...CIRCLE_OF_FIFTHS]
+    }
+  }
+
+  // Add a tone to the sequence
+  const addTone = (tone: string) => {
+    if (!state.value.selectedTones.includes(tone)) {
+      state.value.selectedTones.push(tone)
+    }
+  }
+
+  // Remove a tone from the sequence
+  const removeTone = (index: number) => {
+    if (index >= 0 && index < state.value.selectedTones.length) {
+      state.value.selectedTones.splice(index, 1)
+
+      // Adjust current index if needed
+      if (state.value.currentToneIndex >= state.value.selectedTones.length) {
+        state.value.currentToneIndex = Math.max(0, state.value.selectedTones.length - 1)
+      }
+    }
+  }
+
+  // Move a tone in the sequence
+  const moveTone = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex >= 0 &&
+      fromIndex < state.value.selectedTones.length &&
+      toIndex >= 0 &&
+      toIndex < state.value.selectedTones.length
+    ) {
+      const [tone] = state.value.selectedTones.splice(fromIndex, 1)
+      state.value.selectedTones.splice(toIndex, 0, tone)
+
+      // Adjust current index if it was moved
+      if (state.value.currentToneIndex === fromIndex) {
+        state.value.currentToneIndex = toIndex
+      } else if (
+        fromIndex < state.value.currentToneIndex &&
+        toIndex >= state.value.currentToneIndex
+      ) {
+        state.value.currentToneIndex--
+      } else if (
+        fromIndex > state.value.currentToneIndex &&
+        toIndex <= state.value.currentToneIndex
+      ) {
+        state.value.currentToneIndex++
+      }
+    }
+  }
+
+  // Set the tone sequence
+  const setToneSequence = (tones: string[]) => {
+    state.value.selectedTones = [...tones]
+    state.value.currentToneIndex = 0
+  }
+
+  // Set duration for time-based mode
+  const setDuration = (minutes: number) => {
+    state.value.durationMinutes = Math.max(0.5, Math.min(60, minutes))
+
+    // Restart timer if running
+    if (progressionTimer) {
+      scheduleNextTimeProgression()
+    }
+  }
+
+  // Set beats per tone for beat-based mode
+  const setBeatsPerTone = (beats: number) => {
+    state.value.beatsPerTone = Math.max(1, Math.min(256, beats))
+  }
+
+  // Toggle loop mode
+  const toggleLoop = () => {
+    state.value.shouldLoop = !state.value.shouldLoop
+  }
+
+  // Get time remaining for current tone (time-based mode)
+  const getTimeRemaining = (): number => {
+    if (state.value.mode !== 'time' || !state.value.startTime) return 0
+
+    const elapsed = Date.now() - state.value.startTime
+    const durationMs = state.value.durationMinutes * 60 * 1000
+    const remaining = durationMs - (elapsed % durationMs)
+
+    return Math.max(0, Math.floor(remaining / 1000))
+  }
+
+  // Get beats remaining for current tone (beat-based mode)
+  const getBeatsRemaining = (): number => {
+    if (state.value.mode !== 'beats') return 0
+    return Math.max(0, state.value.beatsPerTone - state.value.elapsedBeats)
+  }
+
+  // Apply a preset
+  const applyPreset = (tones: string[]) => {
+    setToneSequence(tones)
+  }
+
+  // Navigate circle of fifths
+  const navigateCircle = (direction: 'forward' | 'backward' = 'forward') => {
+    const circle = state.value.toneSelectionMode === 'circleOfFifths'
+      ? CIRCLE_OF_FIFTHS
+      : state.value.selectedTones
+
+    if (circle.length === 0) return
+
+    if (direction === 'forward') {
+      state.value.currentToneIndex = (state.value.currentToneIndex + 1) % circle.length
+    } else {
+      state.value.currentToneIndex =
+        (state.value.currentToneIndex - 1 + circle.length) % circle.length
+    }
+
+    const newTone = circle[state.value.currentToneIndex]
+    setDroneTone(newTone)
+  }
+
+  // Cleanup on unmount (only if in component context)
+  if (process.client && getCurrentInstance()) {
+    onUnmounted(() => {
+      stopProgression()
+    })
+  }
+
+  return {
+    // State
+    state: readonly(state),
+
+    // Controls
+    startProgression,
+    stopProgression,
+    resetProgression,
+
+    // Tone management
+    addTone,
+    removeTone,
+    moveTone,
+    setToneSequence,
+    applyPreset,
+
+    // Settings
+    setProgressionMode,
+    setToneSelectionMode,
+    setDuration,
+    setBeatsPerTone,
+    toggleLoop,
+
+    // Navigation
+    progressToNextTone,
+    navigateCircle,
+
+    // Utilities
+    getCurrentTone,
+    getNextTone,
+    getTimeRemaining,
+    getBeatsRemaining,
+
+    // Computed values
+    currentTone: computed(() => getCurrentTone()),
+    nextTone: computed(() => getNextTone()),
+    isLooping: computed(() => state.value.shouldLoop),
+    progressionMode: computed(() => state.value.mode)
+  }
+}

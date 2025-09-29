@@ -24,19 +24,26 @@ useHead({
           </div>
           <div class="flex items-center space-x-4">
             <nav class="flex space-x-2">
-              <NuxtLink 
-                to="/" 
+              <NuxtLink
+                to="/"
                 class="text-sm px-3 py-1 rounded transition-colors"
                 :class="$route.path === '/' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:text-gray-900'"
               >
                 Elevator
               </NuxtLink>
-              <NuxtLink 
-                to="/scale-view" 
+              <NuxtLink
+                to="/scale-view"
                 class="text-sm px-3 py-1 rounded transition-colors"
                 :class="$route.path === '/scale-view' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:text-gray-900'"
               >
                 Scale View
+              </NuxtLink>
+              <NuxtLink
+                to="/practice/drone-metronome"
+                class="text-sm px-3 py-1 rounded transition-colors"
+                :class="$route.path === '/practice/drone-metronome' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:text-gray-900'"
+              >
+                Metronome
               </NuxtLink>
             </nav>
             <div class="text-sm text-gray-500 hidden md:block">
