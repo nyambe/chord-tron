@@ -8,7 +8,8 @@ const {
   setBpm,
   setVolume,
   tapTempo,
-  reset
+  reset,
+  toggleAudible
 } = useMetronome()
 
 const bpmModel = computed({
@@ -85,6 +86,15 @@ const beatIndicatorClass = computed(() => ({
           :min="0"
           :max="100"
           :step="5"
+        />
+      </div>
+
+      <!-- Audible Toggle -->
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium">Audible Clicks</label>
+        <USwitch
+          v-model="metronomeState.audible"
+          @change="toggleAudible"
         />
       </div>
 

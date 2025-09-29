@@ -10,6 +10,7 @@ export interface MetronomeState {
   beatsPerMeasure: number
   clickSound: ClickSoundType
   volume: number
+  audible: boolean // Whether clicks are audible or silent
 }
 
 export interface DroneState {

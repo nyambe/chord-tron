@@ -16,7 +16,8 @@ export const useMetronome = () => {
     currentBeat: 0,
     beatsPerMeasure: 4,
     clickSound: 'click' as ClickSoundType,
-    volume: 0.7
+    volume: 0.7,
+    audible: true // Metronome is audible by default
   }))
 
   // Scheduling variables
@@ -44,16 +45,19 @@ export const useMetronome = () => {
     const audioContext = getAudioContext()
     if (!audioContext) return
 
-    // Determine if this is a downbeat
-    const isDownbeat = beatNumber % state.value.beatsPerMeasure === 0
-    const frequencies = clickSoundFrequencies[state.value.clickSound]
-    const frequency = isDownbeat ? frequencies.high : frequencies.low
-    const volume = isDownbeat ? state.value.volume : state.value.volume * 0.7
+    // Only schedule audio clicks if metronome is audible
+    if (state.value.audible) {
+      // Determine if this is a downbeat
+      const isDownbeat = beatNumber % state.value.beatsPerMeasure === 0
+      const frequencies = clickSoundFrequencies[state.value.clickSound]
+      const frequency = isDownbeat ? frequencies.high : frequencies.low
+      const volume = isDownbeat ? state.value.volume : state.value.volume * 0.7
 
-    // Schedule the click
-    scheduleClick(time, frequency, 0.05, volume)
+      // Schedule the click
+      scheduleClick(time, frequency, 0.05, volume)
+    }
 
-    // Notify any registered callbacks
+    // Always notify registered callbacks (for beat counting)
     beatCallbacks.value.forEach(callback => {
       callback(beatNumber, time)
     })
@@ -137,6 +141,16 @@ export const useMetronome = () => {
     state.value.clickSound = sound
   }
 
+  // Toggle audible metronome
+  const toggleAudible = () => {
+    state.value.audible = !state.value.audible
+  }
+
+  // Set audible state
+  const setAudible = (audible: boolean) => {
+    state.value.audible = audible
+  }
+
   // Register a callback to be called on each beat
   const onBeat = (callback: (beat: number, time: number) => void) => {
     beatCallbacks.value.push(callback)
@@ -217,6 +231,8 @@ export const useMetronome = () => {
     setVolume,
     setBeatsPerMeasure,
     setClickSound,
+    toggleAudible,
+    setAudible,
 
     // Events
     onBeat,

@@ -8,7 +8,7 @@ import { CIRCLE_OF_FIFTHS, CIRCLE_OF_FOURTHS } from '~/types/metronome'
 
 export const useToneProgression = () => {
   const { changeTone: setDroneTone, start: startDrone, stop: stopDrone, isPlaying: isDroneRunning } = useDrone()
-  const { onBeat, offBeat } = useMetronome()
+  const { onBeat, offBeat, start: startMetronome, stop: stopMetronome, isPlaying: isMetronomeRunning } = useMetronome()
 
   // State management
   const state = useState<ProgressionState>('progressionState', () => ({
@@ -75,11 +75,6 @@ export const useToneProgression = () => {
     } else if (state.value.mode === 'beats') {
       state.value.elapsedBeats = 0
     }
-
-    // Schedule next progression for time-based mode
-    if (state.value.mode === 'time' && progressionTimer) {
-      scheduleNextTimeProgression()
-    }
   }
 
   // Schedule the next time-based progression
@@ -98,8 +93,21 @@ export const useToneProgression = () => {
   const handleBeat = async (beat: number, time: number) => {
     state.value.elapsedBeats++
 
-    if (state.value.elapsedBeats >= state.value.beatsPerTone) {
-      await progressToNextTone()
+    if (state.value.mode === 'beats') {
+      // For beat-based mode: change tone when reaching beats per tone
+      if (state.value.elapsedBeats >= state.value.beatsPerTone) {
+        await progressToNextTone()
+      }
+    } else if (state.value.mode === 'time') {
+      // For time-based mode: check if enough time has elapsed on beat boundaries
+      // This ensures tone changes happen on beat boundaries for seamless transitions
+      if (state.value.startTime) {
+        const elapsed = Date.now() - state.value.startTime
+        const durationMs = state.value.durationMinutes * 60 * 1000
+        if (elapsed >= durationMs) {
+          await progressToNextTone()
+        }
+      }
     }
   }
 
@@ -110,6 +118,11 @@ export const useToneProgression = () => {
     state.value.elapsedBeats = 0
     isProgressionRunning.value = true
 
+    // Always start metronome for beat counting (whether audible or not)
+    if (!isMetronomeRunning.value) {
+      await startMetronome()
+    }
+
     // Set initial tone and start drone if not already running
     const initialTone = getCurrentTone()
     if (!isDroneRunning.value) {
@@ -117,13 +130,9 @@ export const useToneProgression = () => {
     }
     await setDroneTone(initialTone)
 
-    if (state.value.mode === 'time') {
-      scheduleNextTimeProgression()
-    } else if (state.value.mode === 'beats') {
-      // Register beat handler
-      beatHandler = handleBeat
-      onBeat(beatHandler)
-    }
+    // Always register beat handler for both time-based and beat-based modes
+    beatHandler = handleBeat
+    onBeat(beatHandler)
   }
 
   // Stop progression
