@@ -15,10 +15,10 @@ const {
   getNextTone,
   getTimeRemaining,
   getBeatsRemaining,
-  progressToNextTone
+  progressToNextTone,
+  isRunning,
+  isDroneControlled
 } = useToneProgression()
-
-const isActive = ref(false)
 
 const progressionModeOptions = [
   { value: 'time' as ProgressionMode, label: 'Time-based' },
@@ -35,19 +35,16 @@ const beatsModel = computed({
   set: (value: number) => setBeatsPerTone(value)
 })
 
-const handleStart = () => {
-  startProgression()
-  isActive.value = true
+const handleStart = async () => {
+  await startProgression()
 }
 
-const handleStop = () => {
-  stopProgression()
-  isActive.value = false
+const handleStop = async () => {
+  await stopProgression()
 }
 
-const handleReset = () => {
-  resetProgression()
-  isActive.value = false
+const handleReset = async () => {
+  await resetProgression()
 }
 
 // Update time remaining display
@@ -65,7 +62,7 @@ const updateProgress = () => {
 // Update progress every second for time mode
 let progressInterval: NodeJS.Timeout | null = null
 
-watch(isActive, (active) => {
+watch(isRunning, (active) => {
   if (active && progressionState.value.mode === 'time') {
     progressInterval = setInterval(updateProgress, 1000)
   } else if (progressInterval) {
@@ -85,7 +82,7 @@ onBeforeUnmount(() => {
 })
 
 const progressPercentage = computed(() => {
-  if (!isActive.value) return 0
+  if (!isRunning.value) return 0
 
   if (progressionState.value.mode === 'time') {
     const total = progressionState.value.durationMinutes * 60
@@ -102,7 +99,18 @@ const progressPercentage = computed(() => {
 <template>
   <UCard>
     <template #header>
-      <h3 class="text-lg font-semibold">Progression Control</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Progression Control</h3>
+        <div class="flex items-center gap-2">
+          <div
+            class="w-3 h-3 rounded-full transition-all duration-300"
+            :class="isDroneControlled ? 'bg-blue-500 animate-pulse' : 'bg-gray-300'"
+          />
+          <span class="text-sm text-gray-600">
+            {{ isDroneControlled ? 'Drone Active' : 'Drone Inactive' }}
+          </span>
+        </div>
+      </div>
     </template>
 
     <div class="space-y-4">
@@ -190,11 +198,11 @@ const progressPercentage = computed(() => {
       <!-- Control Buttons -->
       <div class="grid grid-cols-3 gap-2">
         <UButton
-          :icon="isActive ? 'i-heroicons-pause-solid' : 'i-heroicons-play-solid'"
-          :label="isActive ? 'Pause' : 'Start'"
-          :color="isActive ? 'yellow' : 'primary'"
+          :icon="isRunning ? 'i-heroicons-pause-solid' : 'i-heroicons-play-solid'"
+          :label="isRunning ? 'Pause' : 'Start'"
+          :color="isRunning ? 'yellow' : 'primary'"
           block
-          @click="isActive ? handleStop() : handleStart()"
+          @click="isRunning ? handleStop() : handleStart()"
         />
         <UButton
           icon="i-heroicons-arrow-path"
@@ -210,8 +218,8 @@ const progressPercentage = computed(() => {
           color="gray"
           variant="outline"
           block
-          :disabled="!isActive"
-          @click="progressToNextTone"
+          :disabled="!isRunning"
+          @click="() => progressToNextTone()"
         />
       </div>
 

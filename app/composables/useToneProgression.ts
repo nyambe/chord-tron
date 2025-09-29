@@ -7,7 +7,7 @@ import type { ProgressionState, ProgressionMode, ToneSelectionMode } from '~/typ
 import { CIRCLE_OF_FIFTHS, CIRCLE_OF_FOURTHS } from '~/types/metronome'
 
 export const useToneProgression = () => {
-  const { changeTone: setDroneTone } = useDrone()
+  const { changeTone: setDroneTone, start: startDrone, stop: stopDrone, isPlaying: isDroneRunning } = useDrone()
   const { onBeat, offBeat } = useMetronome()
 
   // State management
@@ -42,7 +42,7 @@ export const useToneProgression = () => {
   }
 
   // Progress to the next tone
-  const progressToNextTone = () => {
+  const progressToNextTone = async () => {
     if (state.value.selectedTones.length === 0) return
 
     const nextIndex = state.value.currentToneIndex + 1
@@ -52,16 +52,19 @@ export const useToneProgression = () => {
         state.value.currentToneIndex = 0
       } else {
         // Stop progression at the end
-        stopProgression()
+        await stopProgression()
         return
       }
     } else {
       state.value.currentToneIndex = nextIndex
     }
 
-    // Change the drone tone
+    // Change the drone tone - ensure drone is running
     const newTone = getCurrentTone()
-    setDroneTone(newTone)
+    if (!isDroneRunning.value) {
+      await startDrone()
+    }
+    await setDroneTone(newTone)
 
     // Reset elapsed beats for beat-based mode
     if (state.value.mode === 'beats') {
@@ -81,29 +84,32 @@ export const useToneProgression = () => {
     }
 
     const durationMs = state.value.durationMinutes * 60 * 1000
-    progressionTimer = setTimeout(() => {
-      progressToNextTone()
+    progressionTimer = setTimeout(async () => {
+      await progressToNextTone()
     }, durationMs)
   }
 
   // Handle beat-based progression
-  const handleBeat = (beat: number, time: number) => {
+  const handleBeat = async (beat: number, time: number) => {
     state.value.elapsedBeats++
 
     if (state.value.elapsedBeats >= state.value.beatsPerTone) {
-      progressToNextTone()
+      await progressToNextTone()
     }
   }
 
   // Start progression
-  const startProgression = () => {
+  const startProgression = async () => {
     state.value.currentToneIndex = 0
     state.value.startTime = Date.now()
     state.value.elapsedBeats = 0
 
-    // Set initial tone
+    // Set initial tone and start drone if not already running
     const initialTone = getCurrentTone()
-    setDroneTone(initialTone)
+    if (!isDroneRunning.value) {
+      await startDrone()
+    }
+    await setDroneTone(initialTone)
 
     if (state.value.mode === 'time') {
       scheduleNextTimeProgression()
@@ -115,7 +121,7 @@ export const useToneProgression = () => {
   }
 
   // Stop progression
-  const stopProgression = () => {
+  const stopProgression = async (stopDroneAlso: boolean = false) => {
     if (progressionTimer) {
       clearTimeout(progressionTimer)
       progressionTimer = null
@@ -128,11 +134,16 @@ export const useToneProgression = () => {
 
     state.value.startTime = null
     state.value.elapsedBeats = 0
+
+    // Optionally stop the drone
+    if (stopDroneAlso && isDroneRunning.value) {
+      await stopDrone()
+    }
   }
 
   // Reset progression
-  const resetProgression = () => {
-    stopProgression()
+  const resetProgression = async () => {
+    await stopProgression()
     state.value.currentToneIndex = 0
   }
 
@@ -251,7 +262,7 @@ export const useToneProgression = () => {
   }
 
   // Navigate circle of fifths
-  const navigateCircle = (direction: 'forward' | 'backward' = 'forward') => {
+  const navigateCircle = async (direction: 'forward' | 'backward' = 'forward') => {
     const circle = state.value.toneSelectionMode === 'circleOfFifths'
       ? CIRCLE_OF_FIFTHS
       : state.value.selectedTones
@@ -266,7 +277,10 @@ export const useToneProgression = () => {
     }
 
     const newTone = circle[state.value.currentToneIndex]
-    setDroneTone(newTone)
+    if (!isDroneRunning.value) {
+      await startDrone()
+    }
+    await setDroneTone(newTone)
   }
 
   // Cleanup on unmount (only if in component context)
@@ -313,6 +327,10 @@ export const useToneProgression = () => {
     currentTone: computed(() => getCurrentTone()),
     nextTone: computed(() => getNextTone()),
     isLooping: computed(() => state.value.shouldLoop),
-    progressionMode: computed(() => state.value.mode)
+    progressionMode: computed(() => state.value.mode),
+    isDroneControlled: computed(() => isDroneRunning.value),
+
+    // Additional computed states
+    isRunning: computed(() => progressionTimer !== null || beatHandler !== null)
   }
 }
