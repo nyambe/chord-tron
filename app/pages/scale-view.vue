@@ -20,7 +20,7 @@ definePageMeta({
 // Application state - defaults: String 2, Level 3 (Shells)
 const selectedRoot = ref<string>('C');
 const selectedScaleType = ref<ScaleType>('major6');
-const selectedStringCombination = ref<StringCombination>(STRING_COMBINATIONS[1]); // String 2 (B string)
+const selectedStringCombination = ref<StringCombination>(STRING_COMBINATIONS[1]!); // String 2 (B string)
 const selectedLevel = ref<number>(3); // Level 3 (Shells)
 const currentElevator = ref<ElevatorResult | null>(null);
 const isGeneratingElevator = ref(false);
@@ -48,7 +48,7 @@ const scaleTypeOptions = Object.entries(SCALE_TYPE_LABELS).map(([value, label]) 
 }));
 
 const stringCombinationOptions = STRING_COMBINATIONS.map(combo => ({
-  value: combo,
+  value: combo.id,
   label: combo.name
 }));
 
@@ -82,7 +82,13 @@ const generateElevator = async () => {
 // Event handlers
 const handleRootChange = () => generateElevator();
 const handleScaleTypeChange = () => generateElevator();
-const handleStringCombinationChange = () => generateElevator();
+const handleStringCombinationChange = (value: string) => {
+  const combo = STRING_COMBINATIONS.find(c => c.id === value);
+  if (combo) {
+    selectedStringCombination.value = combo;
+    generateElevator();
+  }
+};
 const handleLevelChange = (level: number) => {
   selectedLevel.value = level;
 };
@@ -195,7 +201,7 @@ const getIntervalForNote = (noteName: string, rootNote?: string): string => {
           <HorizontalFretboard
             :scale-notes="currentElevator.scaleNotes"
             :scale-name="currentElevator.scaleName"
-            :target-string="selectedStringCombination.strings[0]"
+            :target-string="selectedStringCombination.strings[0]!"
             :string-description="selectedStringCombination.description"
             :root-note="currentElevator.rootNote"
           />
@@ -264,9 +270,9 @@ const getIntervalForNote = (noteName: string, rootNote?: string): string => {
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Target String</label>
               <USelect
-                v-model="selectedStringCombination"
+                :model-value="selectedStringCombination.id"
                 :items="stringCombinationOptions"
-                @change="handleStringCombinationChange"
+                @update:model-value="handleStringCombinationChange"
               />
               <p class="text-xs text-gray-500 mt-1">{{ selectedStringCombination.description }}</p>
             </div>
@@ -279,7 +285,7 @@ const getIntervalForNote = (noteName: string, rootNote?: string): string => {
                   v-for="levelDef in levelDefinitions"
                   :key="levelDef.level"
                   :variant="selectedLevel === levelDef.level ? 'solid' : 'outline'"
-                  :color="selectedLevel === levelDef.level ? levelDef.color : 'neutral'"
+                  :color="selectedLevel === levelDef.level ? (levelDef.color as any) : 'neutral'"
                   size="xs"
                   @click="handleLevelChange(levelDef.level)"
                 >

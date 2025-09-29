@@ -110,7 +110,7 @@ const renderChordDiagram = async () => {
     // Draw the chord
     chord.draw({ chord: chordData.value.chord, position: chordData.value.position  },);
 
-    console.log('chordData', chordData.value);
+    // console.log('chordData', chordData.value);
     
     emit('rendered');
     
@@ -186,13 +186,13 @@ const testVexChord = async () => {
     </div>
 
     <!-- Debug Info -->
-    <div class="mt-2 text-xs text-gray-500">
+    <!-- <div class="mt-2 text-xs text-gray-500">
       <pre>{{ chordNotes }}</pre>
       <div v-if="chordData">
         <p><strong>Position:</strong> {{ chordData.position }}</p>
         <pre>{{ JSON.stringify(chordData.chord, null, 2) }}</pre>
       </div>
-    </div>
+    </div> -->
     
     <!-- Chord Information -->
     <div class="mt-2 text-center">

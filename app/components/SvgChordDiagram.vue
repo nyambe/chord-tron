@@ -259,10 +259,10 @@ const getIntervalForNote = (noteName: string): string => {
       </svg>
       
       <!-- Debug: Show chord data object -->
-      <div class="mt-2 p-2 bg-gray-100 rounded text-xs">
+      <!-- <div class="mt-2 p-2 bg-gray-100 rounded text-xs">
         <div class="font-semibold mb-1">Debug - Chord Data:</div>
         <pre class="text-gray-600 whitespace-pre-wrap">{{ JSON.stringify(chordData, null, 2) }}</pre>
-      </div>
+      </div> -->
       
     </div>
   </div>

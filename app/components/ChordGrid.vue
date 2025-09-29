@@ -143,9 +143,9 @@ const getScaleDegreeColor = (degree: number) => {
           </div>
           
           <!-- Debug: Show actual note data -->
-          <div class="text-xs text-gray-400 mt-1">
+          <!-- <div class="text-xs text-gray-400 mt-1">
             <pre>{{ JSON.stringify(getChordNotes(scaleDegree - 1), null, 2) }}</pre>
-          </div>
+          </div> -->
         </div>
         
         <!-- Chord diagram -->
@@ -177,10 +177,10 @@ const getScaleDegreeColor = (degree: number) => {
       </div>
       
       <!-- Debug: Show raw levelData -->
-      <div class="mt-4 p-2 bg-gray-100 rounded">
+      <!-- <div class="mt-4 p-2 bg-gray-100 rounded">
         <h5 class="text-xs font-semibold mb-2">Debug - Raw levelData.notes:</h5>
         <pre class="text-xs text-gray-600">{{ JSON.stringify(levelData.notes, null, 2) }}</pre>
-      </div>
+      </div> -->
       
       <!-- Interval names for each scale degree -->
       <div class="mt-4">
