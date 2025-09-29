@@ -23,6 +23,9 @@ export const useToneProgression = () => {
     elapsedBeats: 0
   }))
 
+  // Track progression running state
+  const isProgressionRunning = ref(false)
+
   // Timers and intervals
   let progressionTimer: NodeJS.Timeout | null = null
   let beatHandler: ((beat: number, time: number) => void) | null = null
@@ -66,8 +69,10 @@ export const useToneProgression = () => {
     }
     await setDroneTone(newTone)
 
-    // Reset elapsed beats for beat-based mode
-    if (state.value.mode === 'beats') {
+    // Reset timing for the new tone
+    if (state.value.mode === 'time') {
+      state.value.startTime = Date.now() // Reset start time for this tone
+    } else if (state.value.mode === 'beats') {
       state.value.elapsedBeats = 0
     }
 
@@ -103,6 +108,7 @@ export const useToneProgression = () => {
     state.value.currentToneIndex = 0
     state.value.startTime = Date.now()
     state.value.elapsedBeats = 0
+    isProgressionRunning.value = true
 
     // Set initial tone and start drone if not already running
     const initialTone = getCurrentTone()
@@ -122,6 +128,8 @@ export const useToneProgression = () => {
 
   // Stop progression
   const stopProgression = async (stopDroneAlso: boolean = false) => {
+    isProgressionRunning.value = false
+
     if (progressionTimer) {
       clearTimeout(progressionTimer)
       progressionTimer = null
@@ -148,12 +156,12 @@ export const useToneProgression = () => {
   }
 
   // Set progression mode
-  const setProgressionMode = (mode: ProgressionMode) => {
-    const wasRunning = progressionTimer !== null || beatHandler !== null
-    stopProgression()
+  const setProgressionMode = async (mode: ProgressionMode) => {
+    const wasRunning = isProgressionRunning.value
+    await stopProgression()
     state.value.mode = mode
     if (wasRunning) {
-      startProgression()
+      await startProgression()
     }
   }
 
@@ -241,11 +249,11 @@ export const useToneProgression = () => {
 
   // Get time remaining for current tone (time-based mode)
   const getTimeRemaining = (): number => {
-    if (state.value.mode !== 'time' || !state.value.startTime) return 0
+    if (state.value.mode !== 'time' || !state.value.startTime || !isProgressionRunning.value) return 0
 
     const elapsed = Date.now() - state.value.startTime
     const durationMs = state.value.durationMinutes * 60 * 1000
-    const remaining = durationMs - (elapsed % durationMs)
+    const remaining = durationMs - elapsed
 
     return Math.max(0, Math.floor(remaining / 1000))
   }
@@ -331,6 +339,6 @@ export const useToneProgression = () => {
     isDroneControlled: computed(() => isDroneRunning.value),
 
     // Additional computed states
-    isRunning: computed(() => progressionTimer !== null || beatHandler !== null)
+    isRunning: computed(() => isProgressionRunning.value)
   }
 }

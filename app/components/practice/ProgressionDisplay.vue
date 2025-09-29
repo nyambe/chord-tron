@@ -94,6 +94,31 @@ const progressPercentage = computed(() => {
     return Math.min(100, (elapsed / total) * 100)
   }
 })
+
+// Visual indicators based on progress
+const progressBarColor = computed(() => {
+  const progress = progressPercentage.value
+  if (progress < 50) return 'bg-blue-500'
+  if (progress < 80) return 'bg-yellow-500'
+  return 'bg-red-500'
+})
+
+const shouldPulse = computed(() => {
+  return isRunning.value && progressPercentage.value > 85
+})
+
+const timeUrgency = computed(() => {
+  if (progressionState.value.mode === 'time') {
+    const remaining = timeRemaining.value
+    if (remaining <= 10) return 'urgent'
+    if (remaining <= 30) return 'warning'
+  } else {
+    const remaining = beatsRemaining.value
+    if (remaining <= 2) return 'urgent'
+    if (remaining <= 4) return 'warning'
+  }
+  return 'normal'
+})
 </script>
 
 <template>
@@ -124,7 +149,7 @@ const progressPercentage = computed(() => {
             :label="option.label"
             :variant="progressionState.mode === option.value ? 'solid' : 'outline'"
             size="xs"
-            @click="setProgressionMode(option.value)"
+            @click="() => setProgressionMode(option.value)"
           />
         </UButtonGroup>
       </div>
@@ -168,7 +193,14 @@ const progressPercentage = computed(() => {
           </div>
           <div class="text-center">
             <div class="text-xs text-gray-600 mb-1">Next Tone</div>
-            <div class="text-2xl font-bold text-gray-400">
+            <div
+              class="text-2xl font-bold transition-all duration-300"
+              :class="{
+                'text-gray-400': timeUrgency === 'normal',
+                'text-yellow-500 animate-pulse': timeUrgency === 'warning',
+                'text-red-500 animate-bounce scale-110': timeUrgency === 'urgent'
+              }"
+            >
               {{ getNextTone() || '-' }}
             </div>
           </div>
@@ -176,20 +208,45 @@ const progressPercentage = computed(() => {
 
         <!-- Progress Bar -->
         <div class="mt-4">
-          <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div class="h-3 bg-gray-200 rounded-full overflow-hidden relative">
             <div
-              class="h-full bg-primary-500 transition-all duration-1000"
+              class="h-full transition-all duration-1000"
+              :class="[
+                progressBarColor,
+                shouldPulse ? 'animate-pulse' : ''
+              ]"
               :style="{ width: `${progressPercentage}%` }"
+            />
+            <!-- Pulse overlay for urgency -->
+            <div
+              v-if="shouldPulse"
+              class="absolute inset-0 bg-red-400 opacity-30 animate-ping rounded-full"
             />
           </div>
         </div>
 
         <!-- Progress Info -->
         <div class="mt-2 text-center">
-          <div v-if="progressionState.mode === 'time'" class="text-sm text-gray-600">
+          <div
+            v-if="progressionState.mode === 'time'"
+            class="text-sm font-medium transition-colors duration-300"
+            :class="{
+              'text-gray-600': timeUrgency === 'normal',
+              'text-yellow-600 animate-pulse': timeUrgency === 'warning',
+              'text-red-600 animate-bounce': timeUrgency === 'urgent'
+            }"
+          >
             Time remaining: {{ formatTime(timeRemaining) }}
           </div>
-          <div v-else class="text-sm text-gray-600">
+          <div
+            v-else
+            class="text-sm font-medium transition-colors duration-300"
+            :class="{
+              'text-gray-600': timeUrgency === 'normal',
+              'text-yellow-600 animate-pulse': timeUrgency === 'warning',
+              'text-red-600 animate-bounce': timeUrgency === 'urgent'
+            }"
+          >
             Beats: {{ progressionState.elapsedBeats }} / {{ progressionState.beatsPerTone }}
           </div>
         </div>

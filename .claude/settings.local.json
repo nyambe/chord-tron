@@ -27,7 +27,8 @@
       "mcp__playwright__browser_take_screenshot",
       "mcp__playwright__browser_evaluate",
       "mcp__playwright__browser_resize",
-      "mcp__nuxt__search_nuxt_docs"
+      "mcp__nuxt__search_nuxt_docs",
+      "mcp__playwright__browser_wait_for"
     ],
     "deny": []
   },
