@@ -206,7 +206,7 @@ const loadCircleOfFifths = () => {
       <!-- Loop Option -->
       <div class="flex items-center justify-between">
         <label class="text-sm font-medium">Sequence Options</label>
-        <UToggle
+        <USwitch
           v-model="progressionState.shouldLoop"
           :label="progressionState.shouldLoop ? 'Loop' : 'Stop after sequence'"
         />

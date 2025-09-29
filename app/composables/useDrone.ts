@@ -19,7 +19,7 @@ export const useDrone = () => {
   const state = useState<DroneState>('droneState', () => ({
     isPlaying: false,
     currentTone: 'A',
-    volume: 0.5,
+    volume: 0.1, // 10% volume
     waveform: 'sine' as WaveformType,
     octave: 4,
     additionalTones: {

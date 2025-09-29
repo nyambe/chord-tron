@@ -62,7 +62,7 @@ const beatIndicatorClass = computed(() => ({
           <label class="text-sm font-medium">BPM</label>
           <span class="text-2xl font-bold">{{ metronomeState.bpm }}</span>
         </div>
-        <URange
+        <USlider
           v-model="bpmModel"
           :min="BPM_MIN"
           :max="BPM_MAX"
@@ -80,7 +80,7 @@ const beatIndicatorClass = computed(() => ({
           <label class="text-sm font-medium">Click Volume</label>
           <span class="text-sm">{{ volumeModel }}%</span>
         </div>
-        <URange
+        <USlider
           v-model="volumeModel"
           :min="0"
           :max="100"

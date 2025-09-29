@@ -84,7 +84,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
           <label class="text-sm font-medium">Master Volume</label>
           <span class="text-sm">{{ masterVolume }}%</span>
         </div>
-        <URange
+        <USlider
           v-model="masterVolume"
           :min="0"
           :max="100"
@@ -92,7 +92,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
         />
       </div>
 
-      <UDivider />
+      <USeparator />
 
       <!-- Metronome Settings -->
       <div>
@@ -104,7 +104,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
             <label class="text-xs font-medium">Volume</label>
             <span class="text-xs">{{ metronomeVolumeModel }}%</span>
           </div>
-          <URange
+          <USlider
             v-model="metronomeVolumeModel"
             :min="0"
             :max="100"
@@ -141,7 +141,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
         </div>
       </div>
 
-      <UDivider />
+      <USeparator />
 
       <!-- Drone Settings -->
       <div>
@@ -153,7 +153,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
             <label class="text-xs font-medium">Volume</label>
             <span class="text-xs">{{ droneVolumeModel }}%</span>
           </div>
-          <URange
+          <USlider
             v-model="droneVolumeModel"
             :min="0"
             :max="100"
@@ -163,7 +163,7 @@ const applyVolumePreset = (preset: 'practice' | 'performance' | 'quiet') => {
         </div>
       </div>
 
-      <UDivider />
+      <USeparator />
 
       <!-- Volume Presets -->
       <div>

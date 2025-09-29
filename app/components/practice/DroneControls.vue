@@ -67,7 +67,7 @@ const playButtonLabel = computed(() =>
           <label class="text-sm font-medium">Drone Volume</label>
           <span class="text-sm">{{ volumeModel }}%</span>
         </div>
-        <URange
+        <USlider
           v-model="volumeModel"
           :min="0"
           :max="100"
@@ -96,7 +96,7 @@ const playButtonLabel = computed(() =>
           <label class="text-sm font-medium">Octave</label>
           <span class="text-sm font-bold">{{ octaveModel }}</span>
         </div>
-        <URange
+        <USlider
           v-model="octaveModel"
           :min="1"
           :max="7"
