@@ -38,7 +38,22 @@ const initializeAudio = async () => {
 // Initialize composables
 const { state: metronomeState, setBpm, setVolume: setMetronomeVolume, setClickSound, setBeatsPerMeasure, stop: stopMetronome, toggle: toggleMetronome } = useMetronome()
 const { state: droneState, setVolume: setDroneVolume, setWaveform, setOctave, stop: stopDrone, toggle: toggleDrone } = useDrone()
-const { state: progressionState, setProgressionMode, setDuration, setBeatsPerTone, stopProgression } = useToneProgression()
+const { state: progressionState, setProgressionMode, setDuration, setBeatsPerTone, stopProgression, isRunning: isProgressionRunning } = useToneProgression()
+
+// Global stop all functionality
+const isAnyRunning = computed(() => {
+  return metronomeState.value.isPlaying || droneState.value.isPlaying || isProgressionRunning.value
+})
+
+const stopAll = async () => {
+  // Stop all systems
+  await stopProgression(true) // Stop progression and also stop the drone
+  stopMetronome()
+  // Progression stop with `true` parameter already stops the drone, but ensure it's stopped
+  if (droneState.value.isPlaying) {
+    stopDrone()
+  }
+}
 
 // Save/load user preferences
 const savePreferences = () => {
@@ -130,6 +145,10 @@ const handleKeydown = (event: KeyboardEvent) => {
         toggleDrone()
       }
       break
+    case 'Escape':
+      event.preventDefault()
+      stopAll()
+      break
   }
 }
 
@@ -179,6 +198,18 @@ onUnmounted(() => {
 
       <!-- Main Interface -->
       <div v-if="isInitialized" class="space-y-6">
+        <!-- Global Controls -->
+        <div v-if="isAnyRunning" class="flex justify-center">
+          <UButton
+            icon="i-heroicons-stop-solid"
+            label="Stop All"
+            color="red"
+            size="lg"
+            class="font-semibold shadow-lg"
+            @click="stopAll"
+          />
+        </div>
+
         <!-- Top Row: Metronome and Drone -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <MetronomeControls />
@@ -206,6 +237,7 @@ onUnmounted(() => {
               <ul class="space-y-1 text-gray-600">
                 <li><kbd class="px-2 py-1 bg-gray-100 rounded">Space</kbd> - Toggle metronome</li>
                 <li><kbd class="px-2 py-1 bg-gray-100 rounded">Ctrl+D</kbd> - Toggle drone</li>
+                <li><kbd class="px-2 py-1 bg-gray-100 rounded">Escape</kbd> - Stop all (global)</li>
                 <li><kbd class="px-2 py-1 bg-gray-100 rounded">Tap</kbd> - Tap tempo (click button)</li>
               </ul>
             </div>
