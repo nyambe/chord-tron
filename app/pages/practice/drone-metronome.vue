@@ -199,15 +199,20 @@ onUnmounted(() => {
       <!-- Main Interface -->
       <div v-if="isInitialized" class="space-y-6">
         <!-- Global Controls -->
-        <div v-if="isAnyRunning" class="flex justify-center">
+        <div class="flex justify-center items-center gap-4">
           <UButton
             icon="i-heroicons-stop-solid"
             label="Stop All"
-            color="red"
+            :color="isAnyRunning ? 'red' : 'gray'"
             size="lg"
             class="font-semibold shadow-lg"
+            :disabled="!isAnyRunning"
             @click="stopAll"
           />
+          <!-- Debug info -->
+          <div class="text-xs text-gray-500">
+            Debug: M:{{ metronomeState.isPlaying }} D:{{ droneState.isPlaying }} P:{{ isProgressionRunning }} | Any:{{ isAnyRunning }}
+          </div>
         </div>
 
         <!-- Top Row: Metronome and Drone -->
