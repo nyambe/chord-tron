@@ -142,20 +142,60 @@ function generateVexChord({ string: highestString = 2, notes = [], harmony = fal
   // get fret range for positioning
   const minF = Math.min(...frets), maxF = Math.max(...frets);
   
-  // Position based only on fretted notes (ignore open strings)
-  const position = frettedNotes.length > 0 ? Math.min(...frettedNotes) : 1;
+  // Position calculation - handle open strings correctly
+  let position = 1;
+  if (frets.some(f => f === 0)) {
+    // If we have open strings, position should be 0 or 1
+    const hasOnlyOpenStrings = frets.every(f => f === 0);
+    position = hasOnlyOpenStrings ? 0 : Math.max(1, Math.min(...frets.filter(f => f > 0)));
+  } else {
+    // No open strings, use minimum fret
+    position = frettedNotes.length > 0 ? Math.min(...frettedNotes) : 1;
+  }
 
   // build chord array (strings 1→6) with relative fret numbers from position
   const chord = [];
   for (let s = 1; s <= 6; s++) {
     if (placed.has(s)) {
       const { fret, label } = placed.get(s);
-      const relativeFret = fret - position + 1;
-      // Put "x" if relative fret would be negative (doesn't fit the rules)
-      if (relativeFret < 0) {
-        chord.push([s, "x"]);
+      
+      // Handle open strings correctly
+      if (fret === 0) {
+        chord.push([s, 0, label]);
       } else {
-        chord.push([s, relativeFret, label]);
+        const relativeFret = position === 0 ? fret : fret - position + 1;
+        
+        // If relative fret is negative, find closest alternative octave of the same note
+        if (relativeFret < 0) {
+          const stringDef = FRETBOARD.strings.find(str => str.string === s);
+          if (stringDef) {
+            // Find all possible fret positions for this note on this string
+            const allFrets: number[] = [];
+            stringDef.notes.forEach((n, fretIndex) => {
+              if (n.replace(/\d+$/, "") === label) {
+                allFrets.push(fretIndex);
+              }
+            });
+            
+            // Find the fret that gives the smallest positive relative fret
+            const validFrets = allFrets
+              .map(fret => ({ fret, relative: position === 0 ? fret : fret - position + 1 }))
+              .filter(f => f.relative > 0)
+              .sort((a, b) => a.relative - b.relative);
+              
+            if (validFrets.length > 0) {
+              chord.push([s, validFrets[0].relative, label]);
+            } else {
+              // Fallback: use the highest fret position available
+              const highestFret = Math.max(...allFrets);
+              chord.push([s, position === 0 ? highestFret : highestFret - position + 1, label]);
+            }
+          } else {
+            chord.push([s, "x"]);
+          }
+        } else {
+          chord.push([s, relativeFret, label]);
+        }
       }
     } else {
       chord.push([s, "x"]);

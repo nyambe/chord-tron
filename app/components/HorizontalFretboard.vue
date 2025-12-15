@@ -54,13 +54,22 @@ const fretPositions = computed(() => {
   return positions;
 });
 
-// SVG dimensions and spacing
-const fretboardWidth = 800;
-const fretboardHeight = 120;
+// SVG dimensions and spacing - responsive
+const fretboardHeight = 160; // Increased height to prevent content truncation
 const startX = 60;
-const endX = fretboardWidth - 60;
 const stringY = fretboardHeight / 2;
-const fretSpacing = (endX - startX) / 24; // 24 frets
+
+// Calculate responsive width based on container
+const fretboardWidth = computed(() => {
+  // Use reactive windowWidth for better responsiveness
+  const screenWidth = windowWidth.value;
+  if (screenWidth < 640) return Math.max(800, screenWidth - 20); // Mobile - ensure enough space for content
+  if (screenWidth < 1024) return Math.max(900, screenWidth * 0.95); // Tablet
+  return Math.min(1200, screenWidth * 0.95); // Desktop - wider for better content visibility
+});
+
+const endX = computed(() => fretboardWidth.value - 60);
+const fretSpacing = computed(() => (endX.value - startX) / 24); // 24 frets
 
 // Colors for different scale degrees
 const getScaleDegreeColor = (degree: number) => {
@@ -86,7 +95,7 @@ const noteToSemitone = (note: string): number => {
 // Calculate interval notation for a note relative to root
 const getIntervalForNote = (noteName: string): string => {
   // Use rootNote prop if available, otherwise first note in scaleNotes, otherwise fallback
-  const root = props.rootNote || (props.scaleNotes && props.scaleNotes[0]) || 'C';
+  const root = props.rootNote || (props.scaleNotes && props.scaleNotes.length > 0 ? props.scaleNotes[0] : null) || 'C';
   
   const noteClean = noteName.replace(/\d+$/, ''); // Remove octave
   const rootSemitone = noteToSemitone(root);
@@ -102,24 +111,48 @@ const getIntervalForNote = (noteName: string): string => {
   // Return interval notation
   return INTERVAL_NOTATION[interval as keyof typeof INTERVAL_NOTATION] || '?';
 };
+
+// Handle window resize for responsive fretboard
+const windowWidth = ref(800);
+
+const updateWindowWidth = () => {
+  if (typeof window !== 'undefined') {
+    windowWidth.value = window.innerWidth;
+  }
+};
+
+onMounted(() => {
+  updateWindowWidth();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', updateWindowWidth);
+  }
+});
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updateWindowWidth);
+  }
+});
 </script>
 
 <template>
-  <div class="horizontal-fretboard">
+  <div class="horizontal-fretboard w-full">
     <div class="mb-4">
       <h3 class="text-lg font-semibold">{{ scaleName }} on {{ stringDescription }}</h3>
       <p class="text-sm text-gray-600">Scale degrees and fret positions</p>
     </div>
     
-    <div class="fretboard-container bg-amber-50 rounded-lg p-4 overflow-x-auto">
-      <svg :width="fretboardWidth" :height="fretboardHeight" class="w-full h-auto">
+    <div class="fretboard-container bg-amber-50 rounded-lg p-4 overflow-x-auto w-full">
+      <svg :width="fretboardWidth" :height="fretboardHeight" :viewBox="`0 0 ${fretboardWidth} ${fretboardHeight}`" class="w-full h-auto max-w-full">
         <!-- Fretboard background -->
         <rect 
           :x="startX" 
           :y="stringY - 15" 
           :width="endX - startX" 
           height="30" 
-          fill="#d4a574" 
+          fill="white" 
+          stroke="#d1d5db"
+          stroke-width="2"
           rx="4"
         />
         
@@ -140,12 +173,12 @@ const getIntervalForNote = (noteName: string): string => {
             :y1="stringY - 20" 
             :x2="startX + fret * fretSpacing" 
             :y2="stringY + 20" 
-            stroke="#666" 
-            stroke-width="2"
+            stroke="#333" 
+            stroke-width="3"
           />
           <text 
             :x="startX + fret * fretSpacing" 
-            :y="stringY + 35" 
+            :y="stringY + 80" 
             text-anchor="middle" 
             class="text-xs fill-gray-600"
           >
@@ -160,40 +193,40 @@ const getIntervalForNote = (noteName: string): string => {
             :y1="stringY - 10" 
             :x2="startX + fret * fretSpacing" 
             :y2="stringY + 10" 
-            stroke="#999" 
-            stroke-width="1"
+            stroke="#666" 
+            stroke-width="2"
           />
         </g>
         
         <!-- Scale note positions -->
         <g v-for="pos in fretPositions" :key="`note-${pos.fret}`">
-          <!-- Note circle -->
+          <!-- Note dot (colored circle without text) -->
           <circle 
             :cx="startX + pos.fret * fretSpacing" 
             :cy="stringY" 
-            r="12" 
+            r="8" 
             :fill="getScaleDegreeColor(pos.scaleDegree)"
             stroke="white" 
             stroke-width="2"
           />
           
-          <!-- Note name -->
-          <text 
-            :x="startX + pos.fret * fretSpacing" 
-            :y="stringY + 1" 
-            text-anchor="middle" 
-            class="text-xs font-bold fill-white"
-          >
-            {{ pos.note }}
-          </text>
-          
-          <!-- Interval notation below -->
+          <!-- Note name below fret -->
           <text 
             :x="startX + pos.fret * fretSpacing" 
             :y="stringY + 50" 
             text-anchor="middle" 
-            class="text-xs font-semibold"
+            class="text-xs font-bold"
             :fill="getScaleDegreeColor(pos.scaleDegree)"
+          >
+            {{ pos.note }}
+          </text>
+          
+          <!-- Interval notation below note name -->
+          <text 
+            :x="startX + pos.fret * fretSpacing" 
+            :y="stringY + 65" 
+            text-anchor="middle" 
+            class="text-xs font-semibold text-gray-600"
           >
             {{ getIntervalForNote(pos.note) }}
           </text>
@@ -216,7 +249,7 @@ const getIntervalForNote = (noteName: string): string => {
           text-anchor="middle" 
           class="text-xs fill-gray-500"
         >
-          {{ stringTunings[targetString].replace(/\d+$/, '') }}
+          {{ stringTunings[targetString as keyof typeof stringTunings].replace(/\d+$/, '') }}
         </text>
       </svg>
     </div>
@@ -250,11 +283,17 @@ const getIntervalForNote = (noteName: string): string => {
 
 .fretboard-container {
   border: 2px solid #d1d5db;
+  width: 100%;
 }
 
 svg {
   display: block;
   max-width: 100%;
   height: auto;
+  width: 100%;
+}
+
+.horizontal-fretboard {
+  width: 100%;
 }
 </style>

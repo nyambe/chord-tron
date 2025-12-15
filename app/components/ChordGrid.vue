@@ -25,6 +25,76 @@ const getChordName = (scaleDegree: number): string => {
   return `${props.levelData.levelName} ${scaleDegree}`;
 };
 
+// Get formatted chord notes with only interval notation
+const getFormattedChordNotes = (index: number): string => {
+  const notes = getChordNotes(index);
+  if (notes.length === 0) return '';
+  
+  // Get interval notation for each note
+  const intervalNotations = notes.map(note => getIntervalForNote(note));
+  
+  // Return only interval notation separated by dashes
+  return intervalNotations.join('-');
+};
+
+// Get formatted chord header with note(interval) format
+const getFormattedChordHeader = (index: number): string => {
+  const notes = getChordNotes(index);
+  if (notes.length === 0) return '';
+  
+  // Format each note as "Note(Interval)"
+  const formattedNotes = notes.map(note => {
+    const interval = getIntervalForNote(note);
+    return `${note}(${interval})`;
+  });
+  
+  // Join with dashes
+  return formattedNotes.join('-');
+};
+
+// Convert note name to semitone number
+const noteToSemitone = (note: string): number => {
+  const chromaticNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const cleanNote = note.replace(/\d+$/, ''); // Remove octave
+  return chromaticNotes.indexOf(cleanNote);
+};
+
+// Calculate interval notation for a note relative to root
+const getIntervalForNote = (noteName: string): string => {
+  // Import the INTERVAL_NOTATION from types
+  const INTERVAL_NOTATION = {
+    0: 'R',    // Root
+    1: 'm2',   // Minor 2nd  
+    2: '2',    // Major 2nd
+    3: 'm3',   // Minor 3rd
+    4: '3',    // Major 3rd
+    5: '4',    // Perfect 4th
+    6: 'b5',   // Tritone
+    7: '5',    // Perfect 5th
+    8: 'b6',   // Minor 6th
+    9: '6',    // Major 6th
+    10: 'b7',  // Minor 7th
+    11: '7'    // Major 7th
+  };
+
+  // Use rootNote prop if available, otherwise first note in scaleNotes, otherwise fallback
+  const root = props.rootNote || (props.scaleNotes && props.scaleNotes[0]) || 'C';
+  
+  const noteClean = noteName.replace(/\d+$/, ''); // Remove octave
+  const rootSemitone = noteToSemitone(root);
+  const noteSemitone = noteToSemitone(noteClean);
+  
+  if (rootSemitone === -1 || noteSemitone === -1) {
+    return noteName; // Fallback if note not found
+  }
+  
+  // Calculate semitone distance (handle wrapping)
+  const interval = (noteSemitone - rootSemitone + 12) % 12;
+  
+  // Return interval notation
+  return INTERVAL_NOTATION[interval as keyof typeof INTERVAL_NOTATION] || '?';
+};
+
 // Colors for scale degrees
 const getScaleDegreeColor = (degree: number) => {
   const colors = [
@@ -54,7 +124,7 @@ const getScaleDegreeColor = (degree: number) => {
     </div>
     
     <!-- Grid of chord diagrams -->
-    <div class="grid grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
       <div 
         v-for="scaleDegree in 8" 
         :key="`degree-${scaleDegree}`"
@@ -68,9 +138,14 @@ const getScaleDegreeColor = (degree: number) => {
           >
             {{ scaleDegree }}
           </div>
-          <div class="text-xs text-gray-600">
-            {{ getChordNotes(scaleDegree - 1).join('-') }}
+          <div class="text-sm font-semibold text-gray-700 mb-1">
+            {{ getFormattedChordHeader(scaleDegree - 1) }}
           </div>
+          
+          <!-- Debug: Show actual note data -->
+          <!-- <div class="text-xs text-gray-400 mt-1">
+            <pre>{{ JSON.stringify(getChordNotes(scaleDegree - 1), null, 2) }}</pre>
+          </div> -->
         </div>
         
         <!-- Chord diagram -->
@@ -81,8 +156,8 @@ const getScaleDegreeColor = (degree: number) => {
           :scale-degree="scaleDegree"
           :scale-notes="scaleNotes"
           :root-note="rootNote"
-          :width="120"
-          :height="160"
+          :width="150"
+          :height="200"
           @error="(error) => console.warn(`Chord ${scaleDegree} error:`, error)"
         />
       </div>
@@ -92,7 +167,7 @@ const getScaleDegreeColor = (degree: number) => {
     <div class="bg-gray-50 rounded-lg p-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <h4 class="font-semibold mb-2">Level {{ levelData.levelNumber }}: {{ levelData.levelName }}</h4>
+          <h4 class="font-semibold mb-2">{{ levelData.levelName }}</h4>
           <p class="text-gray-600">{{ levelData.description }}</p>
         </div>
         <div>
@@ -100,6 +175,12 @@ const getScaleDegreeColor = (degree: number) => {
           <p class="text-gray-600">{{ levelData.pattern }}</p>
         </div>
       </div>
+      
+      <!-- Debug: Show raw levelData -->
+      <!-- <div class="mt-4 p-2 bg-gray-100 rounded">
+        <h5 class="text-xs font-semibold mb-2">Debug - Raw levelData.notes:</h5>
+        <pre class="text-xs text-gray-600">{{ JSON.stringify(levelData.notes, null, 2) }}</pre>
+      </div> -->
       
       <!-- Interval names for each scale degree -->
       <div class="mt-4">
@@ -133,11 +214,12 @@ const getScaleDegreeColor = (degree: number) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.5rem;
+  padding: 1rem;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   background: white;
   transition: all 0.2s ease;
+  min-height: 280px;
 }
 
 .chord-grid-item:hover {
@@ -149,9 +231,5 @@ const getScaleDegreeColor = (degree: number) => {
   gap: 1rem;
 }
 
-@media (max-width: 768px) {
-  .grid-cols-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
+/* Remove old mobile override since we're using responsive classes */
 </style>

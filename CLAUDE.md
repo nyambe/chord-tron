@@ -111,6 +111,7 @@ When creating new files:
 3. Build UI components that consume API data
 4. Test with Playwright for musical accuracy
 5. Optimize for mobile responsiveness using Tailwind CSS
+6. Use Sequencial Thinking to plan tasks
 
 ## Key Constraints
 
